@@ -7,7 +7,28 @@ interface Window {
       log(repoPath: string): Promise<unknown>;
       branches(repoPath: string): Promise<unknown>;
       status(repoPath: string): Promise<unknown>;
-      inspect(repoPath: string): Promise<unknown>;
+      inspect(repoPath: string): Promise<{
+        repoPath: string;
+        log: {
+          all: Array<{
+            hash: string;
+            date: string;
+            message: string;
+            refs: string;
+            author_name: string;
+            author_email: string;
+          }>;
+          latest: {
+            hash: string;
+            date: string;
+            message: string;
+            refs: string;
+            author_name: string;
+            author_email: string;
+          } | null;
+          total: number;
+        };
+      }>;
     };
   };
 }
