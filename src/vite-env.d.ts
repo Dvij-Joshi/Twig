@@ -8,6 +8,15 @@ interface Window {
       log(repoPath: string): Promise<unknown>;
       branches(repoPath: string): Promise<unknown>;
       status(repoPath: string): Promise<unknown>;
+      changedFiles(
+        repoPath: string,
+        commitHash: string
+      ): Promise<
+        Array<{
+          path: string;
+          status: "added" | "modified" | "deleted";
+        }>
+      >;
       inspect(repoPath: string): Promise<{
         repoPath: string;
         log: {

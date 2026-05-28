@@ -22,6 +22,11 @@ type GitInspectResult = {
   };
 };
 
+type ChangedFile = {
+  path: string;
+  status: "added" | "modified" | "deleted";
+};
+
 function formatDate(date: string) {
   return new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
@@ -32,12 +37,19 @@ function formatDate(date: string) {
 function App() {
   const [repoPath, setRepoPath] = useState(defaultRepoPath);
   const [repo, setRepo] = useState<GitInspectResult | null>(null);
+  const [selectedCommit, setSelectedCommit] = useState<Commit | null>(null);
+  const [changedFiles, setChangedFiles] = useState<ChangedFile[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isFileLoading, setIsFileLoading] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
     setError(null);
+    setFileError(null);
+    setSelectedCommit(null);
+    setChangedFiles([]);
 
     window.electron.git
       .inspect(repoPath)
@@ -52,6 +64,25 @@ function App() {
         setIsLoading(false);
       });
   }, [repoPath]);
+
+  function selectCommit(commit: Commit) {
+    setSelectedCommit(commit);
+    setChangedFiles([]);
+    setFileError(null);
+    setIsFileLoading(true);
+
+    window.electron.git
+      .changedFiles(repoPath, commit.hash)
+      .then((files) => {
+        setChangedFiles(files);
+      })
+      .catch((error) => {
+        setFileError(String(error?.stack ?? error));
+      })
+      .finally(() => {
+        setIsFileLoading(false);
+      });
+  }
 
   function openFolder() {
     window.electron
@@ -82,38 +113,78 @@ function App() {
           </button>
         </div>
 
-        {isLoading ? (
-          <p className="loading-message">Loading commit history...</p>
-        ) : error ? (
-          <p className="error-message">{error}</p>
-        ) : repo && repo.log.all.length > 0 ? (
-          <ol className="commit-tree" aria-label="Commit history">
-            {repo.log.all.map((commit) => {
-              const isHead = commit.hash === headHash;
+        <div className="workspace-grid">
+          <div>
+            {isLoading ? (
+              <p className="loading-message">Loading commit history...</p>
+            ) : error ? (
+              <p className="error-message">{error}</p>
+            ) : repo && repo.log.all.length > 0 ? (
+              <ol className="commit-tree" aria-label="Commit history">
+                {repo.log.all.map((commit) => {
+                  const isHead = commit.hash === headHash;
+                  const isSelected = commit.hash === selectedCommit?.hash;
+                  const className = [
+                    "commit-item",
+                    isHead ? "commit-item-head" : "",
+                    isSelected ? "commit-item-selected" : ""
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
 
-              return (
-                <li
-                  className={isHead ? "commit-item commit-item-head" : "commit-item"}
-                  key={commit.hash}
-                >
-                  <span className="commit-dot" aria-hidden="true" />
-                  <article className="commit-details">
-                    <div className="commit-topline">
-                      <h2>{commit.message}</h2>
-                      {isHead ? <span className="head-pill">HEAD</span> : null}
-                    </div>
-                    <p className="commit-meta">
-                      {commit.author_name} - {formatDate(commit.date)}
-                    </p>
-                    <p className="commit-hash">{commit.hash.slice(0, 7)}</p>
-                  </article>
-                </li>
-              );
-            })}
-          </ol>
-        ) : (
-          <p className="loading-message">No commits found in this repository.</p>
-        )}
+                  return (
+                    <li className={className} key={commit.hash}>
+                      <span className="commit-dot" aria-hidden="true" />
+                      <button
+                        className="commit-details"
+                        type="button"
+                        onClick={() => selectCommit(commit)}
+                        aria-pressed={isSelected}
+                      >
+                        <span className="commit-topline">
+                          <span className="commit-message">{commit.message}</span>
+                          {isHead ? <span className="head-pill">HEAD</span> : null}
+                        </span>
+                        <span className="commit-meta">
+                          {commit.author_name} - {formatDate(commit.date)}
+                        </span>
+                        <span className="commit-hash">{commit.hash.slice(0, 7)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <p className="loading-message">No commits found in this repository.</p>
+            )}
+          </div>
+
+          <aside className="files-panel" aria-label="Changed files">
+            <h2>Changed Files</h2>
+            {selectedCommit ? (
+              <p className="panel-subtitle">{selectedCommit.message}</p>
+            ) : (
+              <p className="panel-subtitle">Select a commit to inspect its files.</p>
+            )}
+
+            {fileError ? (
+              <p className="error-message">{fileError}</p>
+            ) : isFileLoading ? (
+              <p className="loading-message">Loading changed files...</p>
+            ) : selectedCommit && changedFiles.length > 0 ? (
+              <ul className="changed-file-list">
+                {changedFiles.map((file) => (
+                  <li className={`changed-file changed-file-${file.status}`} key={file.path}>
+                    <span className="file-status">{file.status}</span>
+                    <span className="file-path">{file.path}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : selectedCommit ? (
+              <p className="loading-message">No file changes found for this commit.</p>
+            ) : null}
+          </aside>
+        </div>
       </section>
     </main>
   );

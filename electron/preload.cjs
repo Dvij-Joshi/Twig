@@ -5,6 +5,25 @@ function repoGit(repoPath) {
   return simpleGit({ baseDir: repoPath });
 }
 
+function parseChangedFiles(output) {
+  return output
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [rawStatus, ...paths] = line.split(/\s+/);
+      const statusCode = rawStatus.charAt(0);
+      const path = paths[paths.length - 1] ?? "";
+      const status =
+        statusCode === "A" ? "added" : statusCode === "D" ? "deleted" : "modified";
+
+      return {
+        path,
+        status
+      };
+    });
+}
+
 contextBridge.exposeInMainWorld("electron", {
   platform: process.platform,
   openRepositoryFolder() {
@@ -19,6 +38,16 @@ contextBridge.exposeInMainWorld("electron", {
     },
     status(repoPath) {
       return repoGit(repoPath).status();
+    },
+    async changedFiles(repoPath, commitHash) {
+      const output = await repoGit(repoPath).raw([
+        "show",
+        "--name-status",
+        "--format=",
+        commitHash
+      ]);
+
+      return parseChangedFiles(output);
     },
     async inspect(repoPath) {
       const git = repoGit(repoPath);
