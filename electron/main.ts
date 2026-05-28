@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const isDev = !app.isPackaged;
+const devServerUrl = process.argv
+  .find((arg) => arg.startsWith("--dev-server-url="))
+  ?.replace("--dev-server-url=", "");
 
 function createWindow() {
   const mainWindow = new BrowserWindow({
@@ -13,14 +15,15 @@ function createWindow() {
     minWidth: 800,
     minHeight: 600,
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      sandbox: false
     }
   });
 
-  if (isDev) {
-    void mainWindow.loadURL("http://localhost:5173");
+  if (devServerUrl) {
+    void mainWindow.loadURL(devServerUrl);
     mainWindow.webContents.openDevTools({ mode: "detach" });
     return;
   }

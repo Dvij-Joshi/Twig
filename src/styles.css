@@ -26,15 +26,13 @@ code {
 }
 
 .app-shell {
-  display: grid;
   min-height: 100vh;
-  place-items: center;
   padding: 2rem;
 }
 
-.empty-state {
-  max-width: 34rem;
-  text-align: center;
+.repo-output {
+  width: min(100%, 72rem);
+  margin: 0 auto;
 }
 
 .eyebrow {
@@ -48,12 +46,28 @@ code {
 
 h1 {
   margin: 0;
-  font-size: clamp(3rem, 9vw, 7rem);
-  line-height: 0.95;
+  font-size: 2.75rem;
+  line-height: 1;
 }
 
 p {
   margin: 1.25rem 0 0;
   color: #424a55;
   font-size: 1rem;
+}
+
+pre {
+  overflow: auto;
+  min-height: 28rem;
+  max-height: calc(100vh - 12rem);
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #202630;
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
 }
