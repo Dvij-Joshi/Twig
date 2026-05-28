@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +7,19 @@ const __dirname = path.dirname(__filename);
 const devServerUrl = process.argv
   .find((arg) => arg.startsWith("--dev-server-url="))
   ?.replace("--dev-server-url=", "");
+
+ipcMain.handle("repo:open-folder", async () => {
+  const result = await dialog.showOpenDialog({
+    title: "Select a Git repository",
+    properties: ["openDirectory"]
+  });
+
+  if (result.canceled) {
+    return null;
+  }
+
+  return result.filePaths[0] ?? null;
+});
 
 function createWindow() {
   const mainWindow = new BrowserWindow({

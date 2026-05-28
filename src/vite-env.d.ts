@@ -3,6 +3,7 @@
 interface Window {
   electron: {
     platform: NodeJS.Platform;
+    openRepositoryFolder(): Promise<string | null>;
     git: {
       log(repoPath: string): Promise<unknown>;
       branches(repoPath: string): Promise<unknown>;

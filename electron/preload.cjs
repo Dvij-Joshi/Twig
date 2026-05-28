@@ -1,4 +1,4 @@
-const { contextBridge } = require("electron");
+const { contextBridge, ipcRenderer } = require("electron");
 const simpleGit = require("simple-git");
 
 function repoGit(repoPath) {
@@ -7,6 +7,9 @@ function repoGit(repoPath) {
 
 contextBridge.exposeInMainWorld("electron", {
   platform: process.platform,
+  openRepositoryFolder() {
+    return ipcRenderer.invoke("repo:open-folder");
+  },
   git: {
     log(repoPath) {
       return repoGit(repoPath).log();

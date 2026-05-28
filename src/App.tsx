@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
-const repoPath = "E:\\portfolio-projects\\Twig";
+const defaultRepoPath = "E:\\portfolio-projects\\Twig";
 
 type Commit = {
   hash: string;
@@ -30,19 +30,41 @@ function formatDate(date: string) {
 }
 
 function App() {
+  const [repoPath, setRepoPath] = useState(defaultRepoPath);
   const [repo, setRepo] = useState<GitInspectResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    setIsLoading(true);
+    setError(null);
+
     window.electron.git
       .inspect(repoPath)
       .then((output) => {
         setRepo(output);
       })
       .catch((error) => {
+        setRepo(null);
+        setError(String(error?.stack ?? error));
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, [repoPath]);
+
+  function openFolder() {
+    window.electron
+      .openRepositoryFolder()
+      .then((selectedPath) => {
+        if (selectedPath) {
+          setRepoPath(selectedPath);
+        }
+      })
+      .catch((error) => {
         setError(String(error?.stack ?? error));
       });
-  }, []);
+  }
 
   const headHash = repo?.log.latest?.hash;
 
@@ -50,12 +72,21 @@ function App() {
     <main className="app-shell">
       <section className="repo-output">
         <p className="eyebrow">Electron + React</p>
-        <h1>Branch Tree</h1>
-        <p>Reading <code>{repoPath}</code></p>
+        <div className="page-header">
+          <div>
+            <h1>Branch Tree</h1>
+            <p>Reading <code>{repoPath}</code></p>
+          </div>
+          <button className="folder-button" type="button" onClick={openFolder}>
+            Open Folder
+          </button>
+        </div>
 
-        {error ? (
+        {isLoading ? (
+          <p className="loading-message">Loading commit history...</p>
+        ) : error ? (
           <p className="error-message">{error}</p>
-        ) : repo ? (
+        ) : repo && repo.log.all.length > 0 ? (
           <ol className="commit-tree" aria-label="Commit history">
             {repo.log.all.map((commit) => {
               const isHead = commit.hash === headHash;
@@ -72,7 +103,7 @@ function App() {
                       {isHead ? <span className="head-pill">HEAD</span> : null}
                     </div>
                     <p className="commit-meta">
-                      {commit.author_name} · {formatDate(commit.date)}
+                      {commit.author_name} - {formatDate(commit.date)}
                     </p>
                     <p className="commit-hash">{commit.hash.slice(0, 7)}</p>
                   </article>
@@ -81,7 +112,7 @@ function App() {
             })}
           </ol>
         ) : (
-          <p className="loading-message">Loading commit history...</p>
+          <p className="loading-message">No commits found in this repository.</p>
         )}
       </section>
     </main>

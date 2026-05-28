@@ -57,10 +57,38 @@ h1 {
   line-height: 1;
 }
 
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 p {
   margin: 1.25rem 0 0;
   color: #424a55;
   font-size: 1rem;
+}
+
+.folder-button {
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid #b9c4d1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #202630;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.folder-button:hover {
+  background: #eef3f8;
+}
+
+.folder-button:focus-visible {
+  outline: 3px solid rgba(15, 139, 141, 0.28);
+  outline-offset: 2px;
 }
 
 .commit-tree {
@@ -175,6 +203,14 @@ h2 {
 @media (max-width: 640px) {
   .app-shell {
     padding: 1.25rem;
+  }
+
+  .page-header {
+    display: grid;
+  }
+
+  .folder-button {
+    width: 100%;
   }
 
   .commit-topline {
