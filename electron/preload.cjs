@@ -49,6 +49,9 @@ contextBridge.exposeInMainWorld("electron", {
 
       return parseChangedFiles(output);
     },
+    async diff(repoPath, commitHash, filePath) {
+      return await repoGit(repoPath).diff([`${commitHash}^!`, "--", filePath]);
+    },
     async inspect(repoPath) {
       const git = repoGit(repoPath);
       const [log, branches, status] = await Promise.all([

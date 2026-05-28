@@ -39,17 +39,24 @@ function App() {
   const [repo, setRepo] = useState<GitInspectResult | null>(null);
   const [selectedCommit, setSelectedCommit] = useState<Commit | null>(null);
   const [changedFiles, setChangedFiles] = useState<ChangedFile[]>([]);
+  const [selectedFilePath, setSelectedFilePath] = useState<string | null>(null);
+  const [fileDiff, setFileDiff] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [diffError, setDiffError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFileLoading, setIsFileLoading] = useState(false);
+  const [isDiffLoading, setIsDiffLoading] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
     setError(null);
     setFileError(null);
+    setDiffError(null);
     setSelectedCommit(null);
     setChangedFiles([]);
+    setSelectedFilePath(null);
+    setFileDiff("");
 
     window.electron.git
       .inspect(repoPath)
@@ -68,7 +75,10 @@ function App() {
   function selectCommit(commit: Commit) {
     setSelectedCommit(commit);
     setChangedFiles([]);
+    setSelectedFilePath(null);
+    setFileDiff("");
     setFileError(null);
+    setDiffError(null);
     setIsFileLoading(true);
 
     window.electron.git
@@ -82,6 +92,41 @@ function App() {
       .finally(() => {
         setIsFileLoading(false);
       });
+  }
+
+  function selectFile(filePath: string) {
+    if (!selectedCommit) {
+      return;
+    }
+
+    setSelectedFilePath(filePath);
+    setFileDiff("");
+    setDiffError(null);
+    setIsDiffLoading(true);
+
+    window.electron.git
+      .diff(repoPath, selectedCommit.hash, filePath)
+      .then((diff) => {
+        setFileDiff(diff);
+      })
+      .catch((error) => {
+        setDiffError(String(error?.stack ?? error));
+      })
+      .finally(() => {
+        setIsDiffLoading(false);
+      });
+  }
+
+  function getDiffLineClass(line: string) {
+    if (line.startsWith("+") && !line.startsWith("+++")) {
+      return "diff-line diff-line-added";
+    }
+
+    if (line.startsWith("-") && !line.startsWith("---")) {
+      return "diff-line diff-line-removed";
+    }
+
+    return "diff-line diff-line-context";
   }
 
   function openFolder() {
@@ -174,9 +219,39 @@ function App() {
             ) : selectedCommit && changedFiles.length > 0 ? (
               <ul className="changed-file-list">
                 {changedFiles.map((file) => (
-                  <li className={`changed-file changed-file-${file.status}`} key={file.path}>
-                    <span className="file-status">{file.status}</span>
-                    <span className="file-path">{file.path}</span>
+                  <li
+                    className={`changed-file changed-file-${file.status}`}
+                    key={file.path}
+                  >
+                    <button
+                      className="changed-file-button"
+                      type="button"
+                      onClick={() => selectFile(file.path)}
+                      aria-expanded={selectedFilePath === file.path}
+                    >
+                      <span className="file-status">{file.status}</span>
+                      <span className="file-path">{file.path}</span>
+                    </button>
+
+                    {selectedFilePath === file.path ? (
+                      <div className="diff-viewer">
+                        {diffError ? (
+                          <p className="error-message">{diffError}</p>
+                        ) : isDiffLoading ? (
+                          <p className="loading-message">Loading diff...</p>
+                        ) : fileDiff ? (
+                          <pre className="diff-lines">
+                            {fileDiff.split(/\r?\n/).map((line, index) => (
+                              <span className={getDiffLineClass(line)} key={`${index}-${line}`}>
+                                {line || " "}
+                              </span>
+                            ))}
+                          </pre>
+                        ) : (
+                          <p className="loading-message">No diff found for this file.</p>
+                        )}
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>

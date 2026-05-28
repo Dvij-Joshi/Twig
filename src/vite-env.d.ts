@@ -17,6 +17,7 @@ interface Window {
           status: "added" | "modified" | "deleted";
         }>
       >;
+      diff(repoPath: string, commitHash: string, filePath: string): Promise<string>;
       inspect(repoPath: string): Promise<{
         repoPath: string;
         log: {
