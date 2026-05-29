@@ -86,6 +86,56 @@ interface Window {
           status: "added" | "modified" | "deleted" | "renamed";
         }>;
       }>;
+      checkout(repoPath: string, branch: string): Promise<void>;
+      createBranch(repoPath: string, name: string, checkoutImmediately: boolean): Promise<void>;
+      mergeBranch(repoPath: string, source: string): Promise<void>;
+      deleteBranch(repoPath: string, name: string): Promise<void>;
+      remoteInfo(repoPath: string): Promise<{
+        currentBranch: string;
+        trackingBranch: string;
+        ahead: number;
+        behind: number;
+        incoming: Array<{ hash: string; date: string; message: string; author_name: string; author_email: string; refs: string }>;
+        outgoing: Array<{ hash: string; date: string; message: string; author_name: string; author_email: string; refs: string }>;
+      }>;
+      filteredLog(
+        repoPath: string,
+        branch: string,
+        author: string
+      ): Promise<
+        Array<{
+          hash: string;
+          date: string;
+          message: string;
+          refs: string;
+          author_name: string;
+          author_email: string;
+        }>
+      >;
+      graphLog(repoPath: string): Promise<
+        Array<{
+          hash: string;
+          parents: string[];
+          date: string;
+          message: string;
+          refs: string;
+          author_name: string;
+          author_email: string;
+        }>
+      >;
+      stashList(repoPath: string): Promise<
+        Array<{
+          index: number;
+          ref: string;
+          message: string;
+          branch: string;
+          date: string;
+        }>
+      >;
+      stashSave(repoPath: string, message: string): Promise<void>;
+      stashPop(repoPath: string, index: number): Promise<void>;
+      stashApply(repoPath: string, index: number): Promise<void>;
+      stashDrop(repoPath: string, index: number): Promise<void>;
     };
   };
 }

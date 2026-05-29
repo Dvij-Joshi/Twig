@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Twig - Staging Area</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed": "#94f3e6",
+                      "on-secondary-fixed-variant": "#464744",
+                      "outline": "#87736d",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-container": "#fffbff",
+                      "background": "#fcf9f8",
+                      "on-surface-variant": "#54433e",
+                      "on-secondary": "#ffffff",
+                      "tertiary": "#00685f",
+                      "on-surface": "#1c1b1b",
+                      "secondary": "#5e5f5b",
+                      "tertiary-container": "#0f8378",
+                      "primary-fixed-dim": "#ffb59d",
+                      "on-background": "#1c1b1b",
+                      "on-secondary-fixed": "#1b1c19",
+                      "on-primary": "#ffffff",
+                      "surface-tint": "#924a31",
+                      "on-primary-fixed": "#390c00",
+                      "surface-variant": "#e5e2e1",
+                      "surface-container": "#f0eded",
+                      "on-primary-fixed-variant": "#75331c",
+                      "surface-container-high": "#eae7e7",
+                      "error": "#ba1a1a",
+                      "secondary-fixed": "#e3e3de",
+                      "primary-fixed": "#ffdbd0",
+                      "outline-variant": "#dac1ba",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary-container": "#646561",
+                      "surface-container-highest": "#e5e2e1",
+                      "secondary-fixed-dim": "#c7c7c2",
+                      "tertiary-fixed-dim": "#77d7ca",
+                      "on-error-container": "#93000a",
+                      "surface-dim": "#dcd9d9",
+                      "surface-container-low": "#f6f3f2",
+                      "inverse-primary": "#ffb59d",
+                      "inverse-surface": "#313030",
+                      "surface-bright": "#fcf9f8",
+                      "on-tertiary-fixed-variant": "#005049",
+                      "primary": "#8f482f",
+                      "on-tertiary-container": "#f4fffc",
+                      "primary-container": "#ad5f45",
+                      "secondary-container": "#e3e3de",
+                      "inverse-on-surface": "#f3f0ef",
+                      "on-error": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-fixed": "#00201d",
+                      "surface": "#fcf9f8"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xl": "40px",
+                      "sidebar_width": "260px",
+                      "md": "16px",
+                      "xs": "4px",
+                      "gutter": "20px",
+                      "lg": "24px",
+                      "sm": "8px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "heading-md": [
+                              "Inter"
+                      ],
+                      "code-md": [
+                              "JetBrains Mono"
+                      ],
+                      "heading-lg": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "code-sm": [
+                              "JetBrains Mono"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "heading-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "22px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "code-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "heading-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "15px",
+                              {
+                                      "lineHeight": "22px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "code-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        body {
+            background-color: #fcf9f8;
+            color: #1c1b1b;
+        }
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e5e2e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #dac1ba; 
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface antialiased h-screen overflow-hidden flex">
+<!-- SideNavBar -->
+<nav class="h-screen w-sidebar_width fixed left-0 top-0 bg-background dark:bg-surface-dim border-r border-outline-variant flex flex-col h-full py-lg px-gutter z-20">
+<!-- Brand Header -->
+<div class="flex items-center gap-sm mb-xl">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-heading-lg">T</div>
+<div class="flex flex-col">
+<span class="font-heading-lg text-heading-lg font-bold text-primary dark:text-inverse-primary">Twig Git</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">v1.0.4</span>
+</div>
+</div>
+<!-- CTA -->
+<button class="w-full bg-primary text-on-primary py-sm px-md rounded-lg font-heading-md text-heading-md mb-xl hover:opacity-90 transition-opacity flex items-center justify-center gap-sm cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-[20px]">add</span>
+            New Repository
+        </button>
+<!-- Main Navigation -->
+<ul class="flex flex-col gap-xs flex-1">
+<li>
+<a class="flex items-center gap-md py-sm px-md rounded-lg text-on-secondary-fixed-variant dark:text-on-surface-variant font-medium hover:bg-surface-variant/50 dark:hover:bg-surface-container-highest transition-colors duration-200 cursor-pointer active:opacity-80" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-heading-md text-heading-md font-medium tracking-tight">History</span>
+</a>
+</li>
+<li>
+<!-- Active State: Staging Area -->
+<a class="flex items-center gap-md py-sm px-md rounded-lg text-primary dark:text-inverse-primary font-bold border-r-2 border-primary bg-surface-variant/30 hover:bg-surface-variant/50 dark:hover:bg-surface-container-highest transition-colors duration-200 cursor-pointer active:opacity-80" href="#">
+<span class="material-symbols-outlined">move_to_inbox</span>
+<span class="font-heading-md text-heading-md tracking-tight">Staging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-md py-sm px-md rounded-lg text-on-secondary-fixed-variant dark:text-on-surface-variant font-medium hover:bg-surface-variant/50 dark:hover:bg-surface-container-highest transition-colors duration-200 cursor-pointer active:opacity-80" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-heading-md text-heading-md font-medium tracking-tight">Stash</span>
+</a>
+</li>
+</ul>
+<!-- Footer Navigation -->
+<ul class="flex flex-col gap-xs mt-auto pt-lg border-t border-outline-variant/30">
+<li>
+<a class="flex items-center gap-md py-sm px-md rounded-lg text-on-secondary-fixed-variant dark:text-on-surface-variant font-medium hover:bg-surface-variant/50 dark:hover:bg-surface-container-highest transition-colors duration-200 cursor-pointer active:opacity-80" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-heading-md text-heading-md font-medium tracking-tight">Settings</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-md py-sm px-md rounded-lg text-on-secondary-fixed-variant dark:text-on-surface-variant font-medium hover:bg-surface-variant/50 dark:hover:bg-surface-container-highest transition-colors duration-200 cursor-pointer active:opacity-80" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-heading-md text-heading-md font-medium tracking-tight">Support</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Wrapper -->
+<div class="ml-sidebar_width flex-1 flex flex-col h-screen relative">
+<!-- TopAppBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-260px)] h-16 bg-surface dark:bg-surface-container border-b border-outline-variant flex justify-between items-center px-lg z-10">
+<!-- Left: Search/Branch Info (Placeholder for 'on_left' search logic if expanded) -->
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-xs bg-surface-container py-xs px-sm rounded-full border border-outline-variant/50">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">account_tree</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">feature/ui-update</span>
+</div>
+</div>
+<!-- Center: Navigation Links -->
+<div class="flex gap-lg">
+<a class="font-heading-md text-heading-md text-on-surface-variant dark:text-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors cursor-pointer active:scale-95 duration-150" href="#">Pull</a>
+<a class="font-heading-md text-heading-md text-on-surface-variant dark:text-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors cursor-pointer active:scale-95 duration-150" href="#">Push</a>
+<a class="font-heading-md text-heading-md text-on-surface-variant dark:text-on-surface hover:text-primary dark:hover:text-inverse-primary transition-colors cursor-pointer active:scale-95 duration-150" href="#">Fetch</a>
+</div>
+<!-- Right: Actions & Profile -->
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-95 duration-150 p-sm">terminal</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-95 duration-150 p-sm">refresh</button>
+<div class="w-px h-6 bg-outline-variant/50 mx-sm"></div>
+<button class="font-heading-md text-heading-md px-md py-sm rounded-lg border border-outline-variant text-primary hover:bg-surface-variant/30 transition-colors cursor-pointer active:scale-95 duration-150">Branch</button>
+<button class="font-heading-md text-heading-md px-md py-sm rounded-lg bg-primary text-on-primary hover:opacity-90 transition-opacity cursor-pointer active:scale-95 duration-150">Commit</button>
+<img alt="Profile" class="w-8 h-8 rounded-full border border-outline-variant ml-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5UCDReNBoD2Bl2wK89DsUQrl5G1P5bMQ2YwEeaOMlXZFYyI7DHsu3QppoJGDFwX06MoKpH_GyfPejb10ApXxWFu1S7CnrZpldPBogGqwI9fB4kSZhAKzuaRFwxAqKnLavf5XwPt4j7IOq6sCM0fXCYhLpoWrLc1pKTTelXqqumr-QvHmX-eiJd-cZ6YJi5pdebLNA-aCK71x6HWoC3CrIbq2C8WhDXEqoT5z_oIyZCJJFIogjIctwYf4R_4Ii0UqoU6_YxZCxN1g"/>
+</div>
+</header>
+<!-- Main Workspace: Staging Area -->
+<main class="flex-1 mt-16 p-lg flex flex-col gap-lg overflow-hidden bg-background">
+<div class="flex-1 flex gap-lg overflow-hidden">
+<!-- Left Column: Unstaged Changes -->
+<div class="flex-1 flex flex-col bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden relative group">
+<div class="p-md border-b border-outline-variant bg-surface-container-lowest flex justify-between items-center">
+<h2 class="font-heading-md text-heading-md text-on-surface flex items-center gap-sm">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span>
+                            Unstaged Changes
+                            <span class="bg-surface-variant text-on-surface-variant text-xs py-0.5 px-2 rounded-full ml-xs font-code-sm">3</span>
+</h2>
+<button class="text-label-sm font-label-sm text-primary hover:bg-surface-variant/50 px-sm py-1 rounded transition-colors">Stage All</button>
+</div>
+<div class="flex-1 overflow-y-auto p-sm">
+<ul class="flex flex-col gap-xs">
+<!-- File Item -->
+<li class="flex items-center justify-between p-sm hover:bg-surface-container-low rounded-lg transition-colors group/item cursor-default border border-transparent hover:border-outline-variant/30">
+<div class="flex items-center gap-md overflow-hidden">
+<span class="material-symbols-outlined text-secondary text-[20px]">description</span>
+<div class="flex flex-col truncate">
+<span class="font-code-md text-code-md text-on-surface truncate">src/components/Header.jsx</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant truncate">Modified</span>
+</div>
+</div>
+<button class="opacity-0 group-hover/item:opacity-100 material-symbols-outlined text-primary hover:bg-surface-variant p-1 rounded transition-all cursor-pointer" title="Stage file">add</button>
+</li>
+<!-- File Item -->
+<li class="flex items-center justify-between p-sm hover:bg-surface-container-low rounded-lg transition-colors group/item cursor-default border border-transparent hover:border-outline-variant/30">
+<div class="flex items-center gap-md overflow-hidden">
+<span class="material-symbols-outlined text-tertiary text-[20px]">note_add</span>
+<div class="flex flex-col truncate">
+<span class="font-code-md text-code-md text-on-surface truncate">src/styles/theme.css</span>
+<span class="font-code-sm text-code-sm text-tertiary-container truncate">Untracked</span>
+</div>
+</div>
+<button class="opacity-0 group-hover/item:opacity-100 material-symbols-outlined text-primary hover:bg-surface-variant p-1 rounded transition-all cursor-pointer" title="Stage file">add</button>
+</li>
+<!-- File Item -->
+<li class="flex items-center justify-between p-sm hover:bg-surface-container-low rounded-lg transition-colors group/item cursor-default border border-transparent hover:border-outline-variant/30">
+<div class="flex items-center gap-md overflow-hidden">
+<span class="material-symbols-outlined text-error text-[20px]">delete</span>
+<div class="flex flex-col truncate">
+<span class="font-code-md text-code-md text-on-surface truncate">public/favicon.ico</span>
+<span class="font-code-sm text-code-sm text-error truncate">Deleted</span>
+</div>
+</div>
+<button class="opacity-0 group-hover/item:opacity-100 material-symbols-outlined text-primary hover:bg-surface-variant p-1 rounded transition-all cursor-pointer" title="Stage file">add</button>
+</li>
+</ul>
+</div>
+</div>
+<!-- Divider -->
+<div class="w-px bg-outline-variant/50 self-stretch my-md hidden lg:block"></div>
+<!-- Right Column: Staged Changes -->
+<div class="flex-1 flex flex-col bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden relative">
+<div class="p-md border-b border-outline-variant bg-surface-container-lowest flex justify-between items-center">
+<h2 class="font-heading-md text-heading-md text-on-surface flex items-center gap-sm">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                            Staged Changes
+                            <span class="bg-primary-container/20 text-primary-container text-xs py-0.5 px-2 rounded-full ml-xs font-code-sm">2</span>
+</h2>
+<button class="text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-variant/50 px-sm py-1 rounded transition-colors">Unstage All</button>
+</div>
+<div class="flex-1 overflow-y-auto p-sm">
+<ul class="flex flex-col gap-xs">
+<!-- File Item -->
+<li class="flex items-center justify-between p-sm hover:bg-surface-container-low rounded-lg transition-colors group/item cursor-default border border-transparent hover:border-outline-variant/30">
+<div class="flex items-center gap-md overflow-hidden">
+<span class="material-symbols-outlined text-secondary text-[20px]">description</span>
+<div class="flex flex-col truncate">
+<span class="font-code-md text-code-md text-on-surface truncate">package.json</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant truncate">Modified</span>
+</div>
+</div>
+<button class="opacity-0 group-hover/item:opacity-100 material-symbols-outlined text-on-surface-variant hover:text-error hover:bg-error-container/30 p-1 rounded transition-all cursor-pointer" title="Unstage file">remove</button>
+</li>
+<!-- File Item -->
+<li class="flex items-center justify-between p-sm hover:bg-surface-container-low rounded-lg transition-colors group/item cursor-default border border-transparent hover:border-outline-variant/30">
+<div class="flex items-center gap-md overflow-hidden">
+<span class="material-symbols-outlined text-secondary text-[20px]">folder</span>
+<div class="flex flex-col truncate">
+<span class="font-code-md text-code-md text-on-surface truncate">src/utils/helpers.js</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant truncate">Modified</span>
+</div>
+</div>
+<button class="opacity-0 group-hover/item:opacity-100 material-symbols-outlined text-on-surface-variant hover:text-error hover:bg-error-container/30 p-1 rounded transition-all cursor-pointer" title="Unstage file">remove</button>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Bottom Area: Commit Message -->
+<div class="bg-surface border border-outline-variant rounded-xl shadow-sm p-md flex flex-col gap-md shrink-0">
+<div class="flex gap-md">
+<img alt="Profile" class="w-10 h-10 rounded-full border border-outline-variant shrink-0 mt-1" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdLeFEUhxQp5umeKjaFaIHaOa7jXGZvqLgP1uik__fAqSIDSScse5a_Rr7OuW89lIVUgS9bpaHQK0O_YFNW5KXT7r7Axe1FXMLMauTHJbjYunVMFpyjIkFuy6nwz-QYlU_meG9EqgbXsd13TbuLrKXrCeu9U8POHxQNL8pD_A27dsk6AiXsNX7dUhoDsbCpvsTb85bbx5OJY5rjDB_JJIFF5x1JYpWIVTc4zJz8pRryCRsMbRBPCyndbJ14JeTVdpZblK-2ysPgp8"/>
+<div class="flex-1 flex flex-col gap-sm relative group">
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-md py-sm font-heading-md text-heading-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Summary (required)" type="text"/>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-md py-sm font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none" placeholder="Description..." rows="3"></textarea>
+</div>
+</div>
+<div class="flex justify-between items-center pl-14">
+<div class="flex items-center gap-sm">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors p-1" title="Amend previous commit">history</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Amend</span>
+</div>
+<div class="flex gap-sm">
+<button class="font-heading-md text-heading-md px-lg py-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant/30 transition-colors cursor-pointer">Cancel</button>
+<button class="font-heading-md text-heading-md px-xl py-2 rounded-lg bg-primary text-on-primary hover:opacity-90 shadow-sm transition-opacity cursor-pointer flex items-center gap-sm">
+<span class="material-symbols-outlined text-[18px]">done</span>
+                            Commit
+                        </button>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Twig - Open Repository</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed": "#94f3e6",
+                      "on-secondary-fixed-variant": "#464744",
+                      "outline": "#87736d",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-container": "#fffbff",
+                      "background": "#fcf9f8",
+                      "on-surface-variant": "#54433e",
+                      "on-secondary": "#ffffff",
+                      "tertiary": "#00685f",
+                      "on-surface": "#1c1b1b",
+                      "secondary": "#5e5f5b",
+                      "tertiary-container": "#0f8378",
+                      "primary-fixed-dim": "#ffb59d",
+                      "on-background": "#1c1b1b",
+                      "on-secondary-fixed": "#1b1c19",
+                      "on-primary": "#ffffff",
+                      "surface-tint": "#924a31",
+                      "on-primary-fixed": "#390c00",
+                      "surface-variant": "#e5e2e1",
+                      "surface-container": "#f0eded",
+                      "on-primary-fixed-variant": "#75331c",
+                      "surface-container-high": "#eae7e7",
+                      "error": "#ba1a1a",
+                      "secondary-fixed": "#e3e3de",
+                      "primary-fixed": "#ffdbd0",
+                      "outline-variant": "#dac1ba",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary-container": "#646561",
+                      "surface-container-highest": "#e5e2e1",
+                      "secondary-fixed-dim": "#c7c7c2",
+                      "tertiary-fixed-dim": "#77d7ca",
+                      "on-error-container": "#93000a",
+                      "surface-dim": "#dcd9d9",
+                      "surface-container-low": "#f6f3f2",
+                      "inverse-primary": "#ffb59d",
+                      "inverse-surface": "#313030",
+                      "surface-bright": "#fcf9f8",
+                      "on-tertiary-fixed-variant": "#005049",
+                      "primary": "#8f482f",
+                      "on-tertiary-container": "#f4fffc",
+                      "primary-container": "#ad5f45",
+                      "secondary-container": "#e3e3de",
+                      "inverse-on-surface": "#f3f0ef",
+                      "on-error": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "on-tertiary-fixed": "#00201d",
+                      "surface": "#ffffff" // Custom override for user request pure white
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xl": "40px",
+                      "sidebar_width": "260px",
+                      "md": "16px",
+                      "xs": "4px",
+                      "gutter": "20px",
+                      "lg": "24px",
+                      "sm": "8px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "heading-md": [
+                              "Inter"
+                      ],
+                      "code-md": [
+                              "JetBrains Mono"
+                      ],
+                      "heading-lg": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "code-sm": [
+                              "JetBrains Mono"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "heading-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "22px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "code-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "heading-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "15px",
+                              {
+                                      "lineHeight": "22px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "code-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+</head>
+<body class="bg-surface h-screen w-full flex items-center justify-center font-body-md text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<main class="w-full max-w-md px-lg flex flex-col items-center">
+<!-- Logo Header -->
+<div class="flex flex-col items-center mb-xl">
+<div class="h-16 w-16 mb-md flex items-center justify-center rounded-xl bg-primary-fixed/20 text-primary">
+<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">
+                    account_tree
+                </span>
+</div>
+<h1 class="font-heading-lg text-heading-lg text-primary text-center">
+<span class="font-bold tracking-tight text-[28px] leading-none block mb-unit">Twig</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm font-normal">Version Control, Clarified.</span>
+</h1>
+</div>
+<!-- Primary Action -->
+<button class="w-full group relative flex items-center justify-center gap-sm bg-primary text-on-primary hover:bg-primary/90 active:bg-primary/95 transition-all duration-200 py-md px-lg rounded-lg mb-xl shadow-[0_2px_8px_rgba(143,72,47,0.2)] hover:shadow-[0_4px_12px_rgba(143,72,47,0.25)]">
+<span class="material-symbols-outlined text-[20px] group-hover:-translate-y-[1px] transition-transform">
+                folder_open
+            </span>
+<span class="font-heading-md text-heading-md">Open Repository</span>
+</button>
+<!-- Recent Repositories Section -->
+<div class="w-full flex flex-col gap-sm">
+<div class="flex items-center justify-between mb-sm px-sm">
+<h2 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Recently Opened</h2>
+<button class="text-primary hover:text-primary-container font-label-sm text-label-sm transition-colors">Clear</button>
+</div>
+<!-- Repo List -->
+<ul class="flex flex-col gap-unit">
+<!-- Repo Item 1 -->
+<li>
+<button class="w-full flex items-center gap-md p-md rounded-lg hover:bg-surface-variant/50 transition-colors border border-transparent hover:border-outline-variant/30 text-left group">
+<div class="flex-shrink-0 text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">
+                                dashboard
+                            </span>
+</div>
+<div class="flex flex-col overflow-hidden w-full">
+<span class="font-heading-md text-heading-md text-on-surface truncate">twig-ui-core</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant truncate opacity-70">~/Developer/Projects/twig-ui-core</span>
+</div>
+<div class="flex-shrink-0 text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[16px]">
+                                arrow_forward_ios
+                            </span>
+</div>
+</button>
+</li>
+<!-- Repo Item 2 -->
+<li>
+<button class="w-full flex items-center gap-md p-md rounded-lg hover:bg-surface-variant/50 transition-colors border border-transparent hover:border-outline-variant/30 text-left group">
+<div class="flex-shrink-0 text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">
+                                terminal
+                            </span>
+</div>
+<div class="flex flex-col overflow-hidden w-full">
+<span class="font-heading-md text-heading-md text-on-surface truncate">api-gateway-service</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant truncate opacity-70">~/Developer/Backend/api-gateway-service</span>
+</div>
+<div class="flex-shrink-0 text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[16px]">
+                                arrow_forward_ios
+                            </span>
+</div>
+</button>
+</li>
+<!-- Repo Item 3 -->
+<li>
+<button class="w-full flex items-center gap-md p-md rounded-lg hover:bg-surface-variant/50 transition-colors border border-transparent hover:border-outline-variant/30 text-left group">
+<div class="flex-shrink-0 text-on-surface-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">
+                                public
+                            </span>
+</div>
+<div class="flex flex-col overflow-hidden w-full">
+<span class="font-heading-md text-heading-md text-on-surface truncate">landing-page-2024</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant truncate opacity-70">~/Developer/Marketing/landing-page-2024</span>
+</div>
+<div class="flex-shrink-0 text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[16px]">
+                                arrow_forward_ios
+                            </span>
+</div>
+</button>
+</li>
+</ul>
+</div>
+<!-- Bottom Action Links -->
+<div class="mt-xl flex items-center gap-lg text-on-surface-variant font-body-sm text-body-sm">
+<a class="hover:text-primary transition-colors flex items-center gap-xs" href="#">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                Clone Repository
+            </a>
+<span class="w-[1px] h-4 bg-outline-variant/50"></span>
+<a class="hover:text-primary transition-colors flex items-center gap-xs" href="#">
+<span class="material-symbols-outlined text-[16px]">settings</span>
+                Preferences
+            </a>
+</div>
+</main>
+</body></html>
