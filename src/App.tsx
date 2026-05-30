@@ -2,7 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
-
+function TwigLogo({ className, style }: { className?: string, style?: React.CSSProperties }) {
+  return (
+    <svg className={className} style={style} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
+      <rect x="15" y="5" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
+      <rect x="15" y="15" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
+      <path d="M9 8H15" />
+      <path d="M11 8V18H15" />
+    </svg>
+  );
+}
 
 type View = "history" | "staging" | "compare" | "graph" | "stash" | "settings";
 type FileStatus = "added" | "modified" | "deleted" | "renamed";
@@ -209,56 +219,105 @@ function WelcomeScreen({
   onClearRecent: () => void;
 }) {
   return (
-    <main className="welcome-screen">
-      <section className="welcome-card" aria-label="Open repository">
-        <div className="welcome-logo">
-          <span className="material-symbols-outlined filled">account_tree</span>
+    <main className="welcome-screen-new">
+      {/* Left Sidebar */}
+      <aside className="welcome-sidebar">
+        <div className="welcome-brand">
+          <div className="welcome-logo-container">
+            <TwigLogo className="twig-logo-icon" />
+          </div>
+          <h2>Twig</h2>
         </div>
-        <h1>
-          <span>Twig</span>
-          <small>Version Control, Clarified.</small>
-        </h1>
 
-        <button className="primary-wide-button" type="button" onClick={onOpen}>
-          <span className="material-symbols-outlined">folder_open</span>
-          Open Repository
-        </button>
+        <div className="welcome-tips">
+          <h3>Getting Started</h3>
+          
+          <div className="tip-item">
+            <span className="material-symbols-outlined">call_split</span>
+            <div>
+              <strong>Quick Tip: Visualize branch history</strong>
+              <p>Visualize the visual branch history, and animation it to branches-see to control.</p>
+            </div>
+          </div>
 
-        <div className="recent-header">
-          <h2>Recently Opened</h2>
-          <button type="button" onClick={onClearRecent}>
-            Clear
+          <div className="tip-item">
+            <span className="material-symbols-outlined">pan_tool_alt</span>
+            <div>
+              <strong>Tip: Drag & drop to rebase</strong>
+              <p>Learn how drag & drop to rebase.</p>
+            </div>
+          </div>
+
+          <div className="tip-item">
+            <span className="material-symbols-outlined">auto_awesome</span>
+            <div>
+              <strong>Tip: Commit with AI assistance</strong>
+              <p>Commit with AI assistance tools and commit with AI assistance.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="welcome-illustration">
+          <span className="material-symbols-outlined">route</span>
+        </div>
+      </aside>
+
+      {/* Right Content */}
+      <section className="welcome-content">
+        <div className="welcome-actions-row">
+          <button className="primary-button-lg" type="button" onClick={onOpen}>
+            <span className="material-symbols-outlined">folder_open</span>
+            Open Repository
           </button>
-        </div>
-
-        <ul className="recent-list">
-          {recentRepos.map((path, index) => (
-            <li key={path}>
-              <button type="button" onClick={() => onSelectRecent(path)}>
-                <span className="material-symbols-outlined">
-                  {index === 0 ? "dashboard" : index === 1 ? "terminal" : "public"}
-                </span>
-                <span>
-                  <strong>{repoName(path)}</strong>
-                  <code>{path}</code>
-                </span>
-                <span className="material-symbols-outlined recent-arrow">
-                  arrow_forward_ios
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <div className="welcome-links">
-          <button type="button">
+          <button className="secondary-button-lg" type="button">
             <span className="material-symbols-outlined">add</span>
             Clone Repository
           </button>
-          <i />
+        </div>
+
+        <div className="recent-projects-section">
+          <div className="recent-header">
+            <h2>Recent Projects</h2>
+            <button type="button" onClick={onClearRecent}>Clear</button>
+          </div>
+
+          <div className="recent-grid">
+            {recentRepos.map((path) => (
+              <button 
+                key={path} 
+                className="recent-card" 
+                type="button" 
+                onClick={() => onSelectRecent(path)}
+              >
+                <div className="recent-card-top">
+                  <div className="recent-card-icon">
+                    <span className="material-symbols-outlined">folder</span>
+                  </div>
+                  <div className="recent-card-info">
+                    <strong>{repoName(path)}</strong>
+                    <code>{path}</code>
+                  </div>
+                </div>
+                <div className="recent-card-bottom">
+                  <span className="recent-branch">
+                    <span className="material-symbols-outlined">account_tree</span>
+                    main
+                  </span>
+                  <span className="recent-time">last opened recently</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="welcome-footer">
           <button type="button">
             <span className="material-symbols-outlined">settings</span>
             Preferences
+          </button>
+          <button type="button">
+            <span className="material-symbols-outlined">help</span>
+            Help & Support
           </button>
         </div>
       </section>
@@ -288,7 +347,9 @@ function Sidebar({
   return (
     <aside className="app-sidebar">
       <div className="brand-row">
-        <div className="brand-mark">T</div>
+        <div className="brand-mark">
+          <TwigLogo className="twig-logo-sidebar" />
+        </div>
         <div>
           <strong>Twig Git</strong>
           <span>{repo ? `${repoName(repoPath)} — ${repo.branches.current || "main"}` : "v1.0.4"}</span>
@@ -1277,7 +1338,7 @@ function TopBar({
         </button>
         <span className="divider" />
         <button className="secondary-button" type="button" onClick={onBranchModal}>
-          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>account_tree</span>
+          <TwigLogo style={{ width: 16, height: 16 }} />
           Branch
         </button>
         <button className="primary-button" type="button" onClick={() => onViewChange("staging")}>
@@ -2220,9 +2281,7 @@ function CompareCommit({
 }
 
 function App() {
-  const [repoPath, setRepoPath] = useState<string | null>(() => {
-    return localStorage.getItem("twig-current-repo");
-  });
+  const [repoPath, setRepoPath] = useState<string | null>(null);
   const [recentRepos, setRecentRepos] = useState<string[]>(() => {
     const saved = localStorage.getItem("twig-recent-repos");
     return saved ? JSON.parse(saved) : [];
@@ -2272,7 +2331,6 @@ function App() {
 
   function rememberRepo(path: string) {
     setRepoPath(path);
-    localStorage.setItem("twig-current-repo", path);
     setRecentRepos((current) => {
       const next = [path, ...current.filter((item) => item !== path)].slice(0, 5);
       localStorage.setItem("twig-recent-repos", JSON.stringify(next));

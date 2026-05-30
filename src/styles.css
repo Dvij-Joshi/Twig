@@ -84,57 +84,133 @@ code {
   border-radius: 4px;
 }
 
-.welcome-screen {
-  display: grid;
+.welcome-screen-new {
+  display: flex;
   width: 100vw;
   height: 100vh;
-  place-items: center;
-  background: var(--surface-white);
+  background: var(--surface);
+  color: var(--text);
 }
 
-.welcome-card {
-  width: min(100% - 48px, 400px);
+.welcome-sidebar {
+  width: 320px;
+  background: var(--surface-variant, #f0eded);
+  padding: 40px;
   display: flex;
   flex-direction: column;
+  border-right: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.welcome-brand {
+  display: flex;
   align-items: center;
-}
-
-.welcome-logo {
-  display: grid;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 16px;
-  place-items: center;
-  border-radius: 12px;
-  background: rgba(255, 219, 208, 0.34);
+  gap: 12px;
   color: var(--primary);
+  margin-bottom: 48px;
 }
 
-.welcome-logo span {
-  font-size: 32px;
+.welcome-logo-container {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
-.welcome-card h1 {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 40px;
-  text-align: center;
-}
-
-.welcome-card h1 span {
-  color: var(--primary);
-  font-size: 28px;
+.welcome-brand h2 {
+  font-size: 24px;
   font-weight: 700;
+  margin: 0;
   line-height: 1;
 }
 
-.welcome-card h1 small {
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 400;
+.welcome-tips h3 {
+  font-size: 16px;
+  color: var(--primary);
+  margin: 0 0 24px;
+  font-weight: 600;
 }
 
-.primary-wide-button,
+.tip-item {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  color: var(--on-surface-variant);
+}
+
+.tip-item .material-symbols-outlined {
+  color: var(--primary);
+  font-size: 20px;
+  margin-top: 2px;
+}
+
+.tip-item strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.tip-item p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+.welcome-illustration {
+  margin-top: auto;
+  color: var(--primary);
+  opacity: 0.5;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+.welcome-illustration span { font-size: 64px; }
+
+.welcome-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 64px;
+  background: var(--surface-white);
+}
+
+.welcome-actions-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.primary-button-lg,
+.secondary-button-lg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: 1;
+  max-width: 400px;
+  transition: all 0.2s ease;
+}
+
+.primary-button-lg {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(143, 72, 47, 0.2);
+}
+.primary-button-lg:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(143, 72, 47, 0.3);
+}
+
 .new-repo-button,
 .primary-button {
   display: inline-flex;
@@ -146,115 +222,146 @@ code {
   color: #ffffff;
   cursor: pointer;
   font-weight: 500;
+  padding: 8px 16px;
+  border: none;
+}
+.new-repo-button:hover,
+.primary-button:hover {
+  background: color-mix(in srgb, var(--primary) 90%, black);
 }
 
-.primary-wide-button {
-  width: 100%;
-  margin-bottom: 40px;
-  padding: 16px 24px;
-  box-shadow: 0 2px 8px rgba(143, 72, 47, 0.2);
-  font-size: 16px;
+.secondary-button-lg {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+.secondary-button-lg:hover {
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+.recent-projects-section {
+  flex: 1;
 }
 
 .recent-header {
   display: flex;
-  width: 100%;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
-  padding: 0 8px;
+  align-items: center;
+  margin-bottom: 24px;
 }
-
 .recent-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
   margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
-
-.recent-header button,
-.welcome-links button {
+.recent-header button {
   background: transparent;
+  border: none;
   color: var(--primary);
   cursor: pointer;
+  font-size: 14px;
 }
 
-.recent-list {
-  width: 100%;
+.recent-grid {
   display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
 }
 
-.recent-list button {
-  display: grid;
-  width: 100%;
-  grid-template-columns: 24px minmax(0, 1fr) 16px;
-  gap: 16px;
-  align-items: center;
+.recent-card {
+  background: var(--surface-white);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
   padding: 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   cursor: pointer;
   text-align: left;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+.recent-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(143, 72, 47, 0.08);
+  transform: translateY(-2px);
 }
 
-.recent-list button:hover {
-  border-color: rgba(218, 193, 186, 0.3);
-  background: rgba(229, 226, 225, 0.5);
+.recent-card-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
 
-.recent-list strong {
-  display: block;
-  overflow: hidden;
-  font-size: 16px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recent-list code {
-  display: block;
-  overflow: hidden;
-  color: rgba(84, 67, 62, 0.7);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recent-arrow {
-  opacity: 0;
-}
-
-.recent-list button:hover .recent-arrow {
-  opacity: 1;
-}
-
-.welcome-links {
+.recent-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
   display: flex;
   align-items: center;
-  gap: 24px;
-  margin-top: 40px;
-  color: var(--muted);
+  justify-content: center;
 }
 
-.welcome-links button {
-  display: inline-flex;
+.recent-card-info {
+  flex: 1;
+  overflow: hidden;
+}
+.recent-card-info strong {
+  display: block;
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recent-card-info code {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  padding-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.recent-branch {
+  display: flex;
   align-items: center;
   gap: 4px;
-  color: var(--muted);
 }
+.recent-branch span { font-size: 14px; }
 
-.welcome-links i {
-  width: 1px;
-  height: 16px;
-  background: rgba(218, 193, 186, 0.5);
+.welcome-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  margin-top: 40px;
+}
+.welcome-footer button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.welcome-footer button:hover {
+  color: var(--primary);
 }
 
 .twig-app {
@@ -286,14 +393,24 @@ code {
 }
 
 .brand-mark {
-  display: grid;
+  display: flex;
   width: 32px;
   height: 32px;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--primary-container);
-  color: #ffffff;
-  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+.twig-logo-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.twig-logo-sidebar {
+  width: 20px;
+  height: 20px;
 }
 
 .brand-row strong {
