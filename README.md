@@ -1,178 +1,133 @@
-# 🌿 Twig — Git Visual Client
+# Twig: A Modern Git Visual Client
 
-A lightweight, beautiful desktop Git client built for developers who think visually. Twig wraps the full power of Git into a clean, intuitive Electron app — no terminal required for day-to-day operations.
+Twig is a lightweight, beautifully designed desktop Git client built for developers who think visually. It wraps the full power of Git into a clean, intuitive Electron application, abstracting away the command line for day-to-day operations without sacrificing control.
 
-![Twig Screenshot](./stitch/twig_dashboard_main_history_view/index.html)
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Desktop shell | Electron |
-| UI framework | React 18 + TypeScript |
-| Build tool | Vite 7 |
-| Git operations | simple-git (Node.js) |
-| Styling | Vanilla CSS (custom design system) |
-| IPC bridge | Electron contextBridge + preload |
+![Main Dashboard Placeholder](<!-- TODO: Insert screenshot of the main dashboard here -->)
 
 ---
 
-## Project Structure
+## 🚀 Overview
 
-```
-Twig/
-├── electron/
-│   ├── main.cjs              # Electron main process, window creation
-│   └── preload.cjs           # contextBridge — exposes git API to renderer
-├── src/
-│   ├── App.tsx               # Single-file app: all components + routing
-│   ├── styles.css            # Design system + all component styles
-│   └── vite-env.d.ts         # TypeScript types for window.electron bridge
-├── scripts/
-│   └── copy-electron-assets.cjs
-├── package.json
-└── vite.config.ts
-```
+Twig is designed to streamline your Git workflow. Whether you're navigating complex commit histories, managing branches, or reviewing code changes, Twig provides a fluid and visually rich interface. It is built on modern web technologies, ensuring a fast and responsive experience.
 
----
+## ✨ Key Features
 
-## Features
+### Visual Commit History
+Navigate your repository's timeline with ease. The history view provides a comprehensive list of commits, complete with author avatars, commit messages, branch indicators, and timestamps.
 
-### History
-- Full commit timeline with author avatar (colored initials), message, branch pills, hash, and date
-- **HEAD** badge on the latest commit
-- Click any commit to open the **Commit Inspector** — changed files list + line-by-line diff viewer
-- **Filter bar** — filter by branch and by author simultaneously; filters run at the git layer via `git log`
-- **Local branches sidebar** — click any branch to instantly filter history to that branch; active branch highlighted
+![History View Placeholder](<!-- TODO: Insert screenshot of the History view here -->)
 
-### Commit Graph
-- Visual SVG commit graph with colored parallel lanes (one color per branch)
-- Cubic Bézier curves for merge and diverge edges — lines smoothly split and reconnect
-- Dots are interactive — click any node to inspect that commit in the right panel
-- Supports up to 300 commits with `--all` so remote branches are included
-- Shows parent hashes in the inspector so merge origins are visible
+* **Detailed Inspection:** Click any commit to view a list of changed files and a side-by-side or unified line-by-line diff.
+* **Advanced Filtering:** Instantly filter the commit history by branch or author.
+* **Contextual Navigation:** The local branches sidebar allows you to quickly isolate the history of specific branches.
 
-### Staging
-- Split view: **Unstaged** and **Staged** file sections
-- Stage individual files or all at once; unstage the same way
-- Branch selector dropdown — choose which branch to commit to (with auto-checkout)
-- Commit message + optional description textarea
-- Inline diff viewer for any working-tree file
+### Interactive Commit Graph
+Understand the structure of your repository at a glance. Twig features a custom-built SVG commit graph that visually represents branches, merges, and diverging paths.
 
-### Stash
-- Lists all stashes with index badge, message, branch pill, and date
-- **New Stash** — type an optional message and stash current changes with one click
-- **Pop** — apply stash and remove it from the stash list
-- **Apply** — apply stash and keep it (useful for applying to multiple branches)
-- **Drop** — delete a stash (requires inline confirmation to prevent accidents)
-- All operations refresh the stash list and repo state automatically
+![Commit Graph Placeholder](<!-- TODO: Insert screenshot of the Commit Graph here -->)
 
-### Compare
-- Select any two branches from dropdowns
-- Shows ahead/behind count with a summary sentence
-- Unified chronological commit list — each commit tagged with which branch it belongs to
+* **Smooth Routing:** Cubic Bézier curves ensure that branch paths are drawn smoothly and clearly.
+* **Interactive Nodes:** Click on any node in the graph to instantly inspect the corresponding commit details.
+* **Comprehensive View:** Supports viewing the entire repository structure, including remote branches, to give you a complete picture of your project's history.
 
-### Branch Management
-- **Branch modal** (top bar) with three tabs:
-  - **Create** — name a new branch, optionally check it out immediately
-  - **Merge** — select a source branch and merge into the current branch
-  - **Delete** — list of branches with delete button; current branch is disabled; requires confirmation
+### Streamlined Staging & Committing
+Prepare your commits with precision. The staging area provides a clear separation between unstaged and staged changes.
 
-### Remote Operations (Pull / Push / Fetch)
-- Clicking Pull, Push, or Fetch opens a **confirmation side panel** instead of running immediately
-- Panel shows: current local branch → remote tracking branch, ahead/behind counts
-- **Outgoing commits** preview for Push, **incoming commits** preview for Pull
-- Confirm button executes the operation; Cancel dismisses safely
-- Loads with a spinner; shows warning if no tracking branch is configured
+![Staging Area Placeholder](<!-- TODO: Insert screenshot of the Staging area here -->)
 
-### Welcome Screen
-- Recently opened repos saved to `localStorage` (up to 5)
-- One-click reopen from the list
-- Native folder picker to open any new repository
+* **Granular Control:** Stage individual files or stage all changes with a single click.
+* **Inline Diffs:** Review exactly what has changed in any working-tree file before committing.
+* **Quick Checkout:** Seamlessly switch branches directly from the staging view before making a commit.
 
-### UX
-- Auto-dismissing toast notifications for all background operations (⏳ / ✅ / ❌)
-- Escape key closes all modals and panels
-- Backdrop click dismisses panels
-- All git errors surface as readable messages, never raw stack traces
+### Remote Operations & Synchronization
+Manage your interactions with remote repositories safely and clearly.
+
+![Push/Pull Panel Placeholder](<!-- TODO: Insert screenshot of the Push/Pull confirmation panel here -->)
+
+* **Safe Execution:** Clicking Push, Pull, or Fetch opens a confirmation panel detailing the upcoming action.
+* **Preview Changes:** See exactly how many commits you are ahead or behind, and preview the incoming or outgoing commits before confirming the operation.
+* **Configuration:** Easily set up or modify your remote tracking URLs directly within the app.
+
+### Comprehensive Branch Management
+Create, merge, and delete branches without leaving the UI.
+
+![Branch Management Placeholder](<!-- TODO: Insert screenshot of the Branch Management modal here -->)
+
+* **Compare Branches:** Visualize the differences between any two branches, including ahead/behind counts and a chronologically merged commit list.
+* **Stash Management:** Quickly save your work-in-progress with stashes, and easily apply, pop, or drop them later.
+
+### Git Identity Settings
+Configure your Git identity globally or per-repository directly within the application settings.
+
+![Settings Placeholder](<!-- TODO: Insert screenshot of the Settings screen here -->)
 
 ---
 
-## Git Bridge API (`window.electron.git`)
+## 🛠️ Technology Stack
 
-All git operations run in the Electron main process via `simple-git` and are exposed to the renderer through the `contextBridge` in `preload.cjs`.
+Twig leverages a modern web stack embedded within a desktop shell:
 
-| Method | Description |
-|--------|-------------|
-| `inspect(repoPath)` | Full repo snapshot: log, branches, staged/unstaged files |
-| `changedFiles(repoPath, hash)` | Files changed in a commit |
-| `diff(repoPath, hash, filePath)` | Line diff for a specific file in a commit |
-| `workingDiff(repoPath, filePath, staged)` | Diff of a working-tree file |
-| `stage(repoPath, path?)` | Stage one file or all files |
-| `unstage(repoPath, path?)` | Unstage one file or all files |
-| `commit(repoPath, summary, description)` | Create a commit |
-| `filteredLog(repoPath, branch, author)` | Filtered commit log |
-| `graphLog(repoPath)` | Commits with parent hashes for graph rendering |
-| `compareBranches(repoPath, base, compare)` | Ahead/behind + commit lists |
-| `checkout(repoPath, branch)` | Checkout a branch |
-| `createBranch(repoPath, name, checkout)` | Create (and optionally checkout) a branch |
-| `mergeBranch(repoPath, source)` | Merge source into current branch |
-| `deleteBranch(repoPath, name)` | Delete a local branch |
-| `pull(repoPath)` | Pull from remote |
-| `push(repoPath)` | Push to remote |
-| `fetch(repoPath)` | Fetch remote refs |
-| `remoteInfo(repoPath)` | Ahead/behind + incoming/outgoing commit lists |
-| `stashList(repoPath)` | All stash entries (index, message, branch, date) |
-| `stashSave(repoPath, message)` | Create a new stash |
-| `stashPop(repoPath, index)` | Apply and remove a stash |
-| `stashApply(repoPath, index)` | Apply a stash without removing it |
-| `stashDrop(repoPath, index)` | Delete a stash |
+| Component | Technology |
+| :--- | :--- |
+| **Desktop Environment** | Electron |
+| **User Interface** | React 18 + TypeScript |
+| **Build System** | Vite 7 |
+| **Git Integration** | `simple-git` (Node.js) |
+| **Styling** | Vanilla CSS (Custom Design System) |
+| **Security & IPC** | Electron `contextBridge` + `preload` script |
 
 ---
 
-## Design System
+## 🏗️ Architecture & Design
 
-- **Palette:** Warm white surface (`#fcf9f8`), terracotta primary (`#8f482f`), cream variants
-- **Font:** Inter (UI) + JetBrains Mono (code/hashes)
-- **Lane colors (graph):** 10-color cycling palette — orange, blue, teal, purple, amber, red, green, yellow, dark-blue, lavender
-- **Motion:** Subtle spring animations on modals/panels, hover transitions on all interactive elements
-- **Inspiration:** Claude.ai (warm neutrals), Linear (dense developer UI)
+### Secure IPC Bridge
+To maintain strict security boundaries, the React frontend never interacts directly with the Node.js environment or the file system. All Git operations are executed in the Electron main process and exposed to the renderer via a secure `contextBridge` API defined in `preload.cjs`.
 
----
+### Custom Design System
+Twig features a bespoke design system focusing on clarity and developer ergonomics. It utilizes a warm neutral palette, modern typography (Inter for UI, JetBrains Mono for code), and subtle motion to create a premium feel inspired by modern developer tools.
 
-## Dev Setup
-
-```bash
-npm install
-npm run dev
-```
-
-This runs `build:electron` (TypeScript compile of the preload) then launches Vite + Electron concurrently with HMR.
-
-```bash
-npm run build      # production build
-```
+### Graph Layout Engine
+The interactive commit graph is powered by a custom, pure JavaScript layout algorithm (`buildGraphLayout`). This engine handles lane assignment and SVG path generation without relying on external graphing libraries, ensuring maximum performance and customization.
 
 ---
 
-## Architecture Notes
+## 💻 Development Setup
 
-- **Single-file frontend:** All React components live in `src/App.tsx` for simplicity at this stage. The file is large but fully type-safe and organized with section comments.
-- **No global state manager:** React `useState` only. All state lives in the top-level `App` component and is passed down as props.
-- **Electron IPC:** All git operations go through `contextBridge` — the renderer never has direct access to Node.js or the filesystem.
-- **Preload bridge pattern:** Every new git feature requires an entry in `preload.cjs` (implementation) and `src/vite-env.d.ts` (type signature). The renderer calls `window.electron.git.*`.
-- **Graph layout engine:** Pure JavaScript algorithm in `App.tsx` (`buildGraphLayout`). No external graph library. Uses lane assignment + Bézier SVG paths.
+To build and run Twig locally:
+
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd Twig
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+   *This command compiles the Electron preload script and launches Vite and Electron concurrently with Hot Module Replacement (HMR).*
+
+4. **Build for production:**
+   ```bash
+   npm run build
+   ```
 
 ---
 
-## Roadmap
+## 🗺️ Roadmap
 
-- [ ] Package and distribute as `.exe` / `.dmg` (electron-builder)
-- [ ] Dark mode
-- [ ] Keyboard shortcuts (J/K navigation, S to stage, etc.)
-- [ ] Search commits by message
-- [ ] Tag management (create / delete tags)
-- [ ] `git rebase` support in Branch modal
-- [ ] Multiple repository tabs
+We are continuously working to improve Twig. Upcoming features include:
+
+- [ ] **Packaging & Distribution:** Standalone `.exe` and `.dmg` installers via `electron-builder`.
+- [ ] **Dark Mode:** A meticulously crafted dark theme for late-night coding sessions.
+- [ ] **Keyboard Shortcuts:** Comprehensive shortcut support (e.g., J/K navigation, S to stage) for power users.
+- [ ] **Advanced Search:** Search through commit messages and diffs.
+- [ ] **Tag Management:** Create, view, and delete Git tags.
+- [ ] **Rebase Support:** Interactive rebase capabilities within the Branch management interface.
+- [ ] **Multi-Repository Support:** Manage multiple repositories simultaneously using a tabbed interface.
+

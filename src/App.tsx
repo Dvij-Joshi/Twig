@@ -4,7 +4,7 @@ import "./styles.css";
 
 
 
-type View = "history" | "staging" | "compare" | "graph" | "stash";
+type View = "history" | "staging" | "compare" | "graph" | "stash" | "settings";
 type FileStatus = "added" | "modified" | "deleted" | "renamed";
 
 type StashEntry = {
@@ -66,6 +66,7 @@ type CompareResult = {
 type RemoteInfo = {
   currentBranch: string;
   trackingBranch: string;
+  remotes?: string[];
   ahead: number;
   behind: number;
   incoming: Commit[];
@@ -363,7 +364,7 @@ function Sidebar({
       ) : null}
 
       <div className="sidebar-footer">
-        <button type="button">
+        <button type="button" className={activeView === "settings" ? "active" : ""} onClick={() => onViewChange("settings")}>
           <span className="material-symbols-outlined">settings</span>
           Settings
         </button>
@@ -373,6 +374,142 @@ function Sidebar({
         </button>
       </div>
     </aside>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// SettingsScreen
+// ─────────────────────────────────────────────────────────────
+function SettingsScreen({ repoPath }: { repoPath: string }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [remoteUrl, setRemoteUrl] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [savingRemote, setSavingRemote] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Load current git config on mount
+  useEffect(() => {
+    Promise.all([
+      window.electron.git.getConfig(repoPath, "user.name"),
+      window.electron.git.getConfig(repoPath, "user.email"),
+      window.electron.git.getRemoteUrl(repoPath, "origin"),
+    ]).then(([n, e, url]) => {
+      setName(n);
+      setEmail(e);
+      setRemoteUrl(url);
+    });
+  }, [repoPath]);
+
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  }
+
+  async function saveIdentity() {
+    setSaving(true);
+    try {
+      await window.electron.git.setConfig(repoPath, "user.name", name.trim());
+      await window.electron.git.setConfig(repoPath, "user.email", email.trim());
+      showToast("✅ Identity saved");
+    } catch (e) {
+      showToast(`❌ ${String((e as Error)?.message ?? e)}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveRemote() {
+    setSavingRemote(true);
+    try {
+      await window.electron.git.setRemoteUrl(repoPath, "origin", remoteUrl.trim());
+      showToast("✅ Remote URL updated");
+    } catch (e) {
+      showToast(`❌ ${String((e as Error)?.message ?? e)}`);
+    } finally {
+      setSavingRemote(false);
+    }
+  }
+
+  return (
+    <main className="settings-screen">
+      {toast && <div className={`global-toast${toast.startsWith("❌") ? " error" : ""}`}>{toast}</div>}
+
+      <div className="settings-header">
+        <span className="material-symbols-outlined">settings</span>
+        <h2>Repository Settings</h2>
+        <p>{repoPath}</p>
+      </div>
+
+      {/* Git Identity */}
+      <section className="settings-card">
+        <div className="settings-card-title">
+          <span className="material-symbols-outlined">person</span>
+          Git Identity
+        </div>
+        <p className="settings-card-desc">Name and email used for commits in this repository.</p>
+        <div className="settings-field-row">
+          <label className="settings-label" htmlFor="git-name">Name</label>
+          <input
+            id="git-name"
+            className="settings-input"
+            type="text"
+            placeholder="Your Name"
+            value={name}
+            onChange={e => setName(e.target.value)}
+          />
+        </div>
+        <div className="settings-field-row">
+          <label className="settings-label" htmlFor="git-email">Email</label>
+          <input
+            id="git-email"
+            className="settings-input"
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+        </div>
+        <button
+          className="primary-button"
+          type="button"
+          disabled={saving || !name.trim() || !email.trim()}
+          onClick={saveIdentity}
+        >
+          <span className="material-symbols-outlined">save</span>
+          {saving ? "Saving…" : "Save Identity"}
+        </button>
+      </section>
+
+      {/* Remote */}
+      <section className="settings-card">
+        <div className="settings-card-title">
+          <span className="material-symbols-outlined">link</span>
+          Remote URL (origin)
+        </div>
+        <p className="settings-card-desc">The GitHub / GitLab / Bitbucket URL this repo pushes and pulls from.</p>
+        <div className="settings-field-row">
+          <label className="settings-label" htmlFor="remote-url">URL</label>
+          <input
+            id="remote-url"
+            className="settings-input"
+            type="text"
+            placeholder="https://github.com/user/repo.git"
+            value={remoteUrl}
+            onChange={e => setRemoteUrl(e.target.value)}
+          />
+        </div>
+        <button
+          className="primary-button"
+          type="button"
+          disabled={savingRemote || !remoteUrl.trim()}
+          onClick={saveRemote}
+        >
+          <span className="material-symbols-outlined">cloud_upload</span>
+          {savingRemote ? "Saving…" : "Update Remote"}
+        </button>
+      </section>
+    </main>
   );
 }
 
@@ -542,7 +679,7 @@ function StashScreen({
 // ─────────────────────────────────────────────────────────────
 // BranchModal — Create / Merge / Delete tabs
 // ─────────────────────────────────────────────────────────────
-type BranchTab = "create" | "merge" | "delete";
+type BranchTab = "checkout" | "create" | "merge" | "delete";
 
 function BranchModal({
   open,
@@ -552,6 +689,7 @@ function BranchModal({
   onCreateBranch,
   onMergeBranch,
   onDeleteBranch,
+  onCheckoutBranch,
 }: {
   open: boolean;
   localBranches: string[];
@@ -560,8 +698,9 @@ function BranchModal({
   onCreateBranch: (name: string, checkout: boolean) => void;
   onMergeBranch: (source: string) => void;
   onDeleteBranch: (name: string) => void;
+  onCheckoutBranch: (name: string) => void;
 }) {
-  const [tab, setTab] = useState<BranchTab>("create");
+  const [tab, setTab] = useState<BranchTab>("checkout");
   // Create tab
   const [newName, setNewName] = useState("");
   const [checkoutAfter, setCheckoutAfter] = useState(true);
@@ -573,7 +712,7 @@ function BranchModal({
   // Reset state when modal opens
   useEffect(() => {
     if (open) {
-      setTab("create");
+      setTab("checkout");
       setNewName("");
       setCheckoutAfter(true);
       setMergeSource(localBranches.find((b) => b !== currentBranch) ?? localBranches[0] ?? "");
@@ -615,7 +754,7 @@ function BranchModal({
 
         {/* Tabs */}
         <div className="branch-modal-tabs">
-          {(["create", "merge", "delete"] as BranchTab[]).map((t) => (
+          {(["checkout", "create", "merge", "delete"] as BranchTab[]).map((t) => (
             <button
               key={t}
               type="button"
@@ -623,7 +762,7 @@ function BranchModal({
               onClick={() => setTab(t)}
             >
               <span className="material-symbols-outlined">
-                {t === "create" ? "add_circle" : t === "merge" ? "merge" : "delete"}
+                {t === "checkout" ? "swap_horiz" : t === "create" ? "add_circle" : t === "merge" ? "merge" : "delete"}
               </span>
               {t.charAt(0).toUpperCase() + t.slice(1)}
             </button>
@@ -632,6 +771,38 @@ function BranchModal({
 
         {/* Tab panels */}
         <div className="branch-modal-body">
+
+          {/* ── Checkout ── */}
+          {tab === "checkout" && (
+            <div className="branch-tab-panel">
+              {otherBranches.length === 0 ? (
+                <div className="branch-empty">No other local branches</div>
+              ) : (
+                <div className="branch-list">
+                  {otherBranches.map((b) => {
+                    return (
+                      <div key={b} className="branch-list-item">
+                        <div className="branch-list-item-left">
+                          <span className="material-symbols-outlined">call_split</span>
+                          <span className="branch-name">{b}</span>
+                        </div>
+                        <button 
+                          type="button" 
+                          className="secondary-button small"
+                          onClick={() => {
+                            onCheckoutBranch(b);
+                            onClose();
+                          }}
+                        >
+                          Checkout
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ── Create ── */}
           {tab === "create" && (
@@ -793,15 +964,22 @@ function GitActionPanel({
   const [info, setInfo] = useState<RemoteInfo | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadErr, setLoadErr] = useState<string | null>(null);
+  const [remoteUrl, setRemoteUrl] = useState("");
+  const [settingRemote, setSettingRemote] = useState(false);
 
   useEffect(() => {
     if (!action) return;
     setInfo(null);
     setLoadErr(null);
     setLoading(true);
-    window.electron.git
-      .remoteInfo(repoPath)
-      .then(setInfo)
+    Promise.all([
+      window.electron.git.remoteInfo(repoPath),
+      window.electron.git.getRemoteUrl(repoPath, "origin"),
+    ])
+      .then(([remoteInfo, originUrl]) => {
+        setInfo(remoteInfo);
+        setRemoteUrl(originUrl);
+      })
       .catch((e) => setLoadErr(String(e?.message ?? e)))
       .finally(() => setLoading(false));
   }, [action, repoPath]);
@@ -882,6 +1060,47 @@ function GitActionPanel({
                 </div>
               </div>
 
+              {/* Remote URL — always show for push so user can set/change it */}
+              {(action === "push" || (info.remotes ?? []).length === 0) && (
+                <div className="gap-section">
+                  <div className={`gap-${(info.remotes ?? []).length === 0 ? "warning" : "remote-config"}`} style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
+                    <span className="gap-remote-label">
+                      <span className="material-symbols-outlined">{(info.remotes ?? []).length === 0 ? "link_off" : "link"}</span>
+                      {(info.remotes ?? []).length === 0 ? "No remote configured" : "Remote URL (origin)"}
+                    </span>
+                    <div style={{ display: "flex", width: "100%", gap: 8 }}>
+                      <input
+                        type="text"
+                        value={remoteUrl}
+                        onChange={e => setRemoteUrl(e.target.value)}
+                        placeholder="https://github.com/user/repo.git"
+                        className="gap-remote-input"
+                      />
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        disabled={!remoteUrl.trim() || settingRemote}
+                        onClick={async () => {
+                          try {
+                            setSettingRemote(true);
+                            setLoadErr(null);
+                            await window.electron.git.setRemoteUrl(repoPath, "origin", remoteUrl.trim());
+                            const updatedInfo = await window.electron.git.remoteInfo(repoPath);
+                            setInfo(updatedInfo);
+                          } catch (e) {
+                            setLoadErr(String((e as Error)?.message ?? e));
+                          } finally {
+                            setSettingRemote(false);
+                          }
+                        }}
+                      >
+                        {settingRemote ? "Adding..." : "Add Remote"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Ahead / Behind */}
               {!noTracking && (
                 <div className="gap-section">
@@ -902,7 +1121,7 @@ function GitActionPanel({
               )}
 
               {/* No tracking branch warning */}
-              {noTracking && (
+              {noTracking && (info.remotes ?? []).length > 0 && (
                 <div className="gap-warning">
                   <span className="material-symbols-outlined">warning</span>
                   No remote tracking branch found. {action === "push" ? "The push will set the upstream automatically." : "Pull/Fetch may not work as expected."}
@@ -2335,7 +2554,11 @@ function App() {
     const path_ = repoPath;
     const label = action.charAt(0).toUpperCase() + action.slice(1);
     setMessage(`⏳ ${label} in progress…`);
-    git[action](path_)
+    const promise =
+      action === "pull" ? git.pull(path_) :
+      action === "push" ? git.push(path_) :
+      git.fetch(path_);
+    promise
       .then(() => {
         setMessage(`✅ ${label} completed.`);
         refreshRepo(path_);
@@ -2534,6 +2757,8 @@ function App() {
             onApply={stashApply}
             onDrop={stashDrop}
           />
+        ) : activeView === "settings" ? (
+          <SettingsScreen repoPath={repoPath} />
         ) : (
           <CompareScreen
             baseBranch={baseBranch}
@@ -2554,6 +2779,7 @@ function App() {
           onCreateBranch={createBranch}
           onMergeBranch={mergeBranch}
           onDeleteBranch={deleteBranch}
+          onCheckoutBranch={checkout}
         />
       )}
       {repoPath && (

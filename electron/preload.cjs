@@ -1,5 +1,8 @@
 const { contextBridge, ipcRenderer } = require("electron");
 const simpleGit = require("simple-git");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 
 function repoGit(repoPath) {
   return simpleGit({ baseDir: repoPath });
@@ -145,14 +148,14 @@ contextBridge.exposeInMainWorld("electron", {
       const message = description ? `${summary}\n\n${description}` : summary;
       return await repoGit(repoPath).commit(message);
     },
-    fetch(repoPath) {
-      return repoGit(repoPath).fetch();
+    async fetch(repoPath) {
+      await repoGit(repoPath).fetch();
     },
-    pull(repoPath) {
-      return repoGit(repoPath).pull();
+    async pull(repoPath) {
+      await repoGit(repoPath).pull();
     },
-    push(repoPath) {
-      return repoGit(repoPath).push();
+    async push(repoPath) {
+      await repoGit(repoPath).push(["--set-upstream", "origin", "HEAD"]);
     },
     async checkout(repoPath, branch) {
       await repoGit(repoPath).checkout(branch);
@@ -184,11 +187,14 @@ contextBridge.exposeInMainWorld("electron", {
       const status = await git.status();
       const currentBranch = status.current || "";
       const trackingBranch = status.tracking || "";
+      const remotesStr = await git.raw(["remote"]).catch(() => "");
+      const remotes = remotesStr.split("\n").map(r => r.trim()).filter(Boolean);
 
       if (!trackingBranch) {
         return {
           currentBranch,
           trackingBranch: "",
+          remotes,
           ahead: 0,
           behind: 0,
           incoming: [],
@@ -219,10 +225,11 @@ contextBridge.exposeInMainWorld("electron", {
       return {
         currentBranch,
         trackingBranch,
+        remotes,
         ahead,
         behind,
-        outgoing: parseLog(outRaw),
-        incoming: parseLog(inRaw)
+        incoming: parseLog(inRaw),
+        outgoing: parseLog(outRaw)
       };
     },
     // Returns commits filtered by an optional branch ref and/or author pattern.
@@ -384,6 +391,91 @@ contextBridge.exposeInMainWorld("electron", {
 
     async stashDrop(repoPath, index) {
       await repoGit(repoPath).raw(["stash", "drop", `stash@{${index}}`]);
+    },
+
+    async init(repoPath) {
+      const git = repoGit(repoPath);
+      await git.init();
+      // Create an empty initial commit to ensure log commands work
+      await git.raw(["commit", "--allow-empty", "-m", "Initial commit"]);
+    },
+
+    async addRemote(repoPath, name, url) {
+      const git = repoGit(repoPath);
+      // Remove existing remote with same name if present (idempotent)
+      await git.raw(["remote", "remove", name]).catch(() => {});
+      await git.raw(["remote", "add", name, url]);
+    },
+
+    async setRemoteUrl(repoPath, name, url) {
+      const git = repoGit(repoPath);
+      const existing = await git.raw(["remote"]).catch(() => "");
+      if (existing.split("\n").map(r => r.trim()).includes(name)) {
+        await git.raw(["remote", "set-url", name, url]);
+      } else {
+        await git.raw(["remote", "add", name, url]);
+      }
+    },
+
+    async getRemoteUrl(repoPath, name) {
+      try {
+        const url = await repoGit(repoPath).raw(["remote", "get-url", name]);
+        return url.trim();
+      } catch {
+        return "";
+      }
+    },
+
+    async getConfig(repoPath, key) {
+      try {
+        const val = await repoGit(repoPath).raw(["config", key]);
+        return val.trim();
+      } catch {
+        return "";
+      }
+    },
+
+    async setConfig(repoPath, key, value) {
+      await repoGit(repoPath).raw(["config", key, value]);
+    },
+
+    async getUniqueAuthors(repoPath) {
+      try {
+        const output = await repoGit(repoPath).raw(["log", "--format=%an\x1f%ae", "--all"]);
+        const lines = output.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const unique = new Set(lines);
+        return Array.from(unique).map(line => {
+          const [name, email] = line.split("\x1f");
+          return { name, email };
+        });
+      } catch {
+        return [];
+      }
+    },
+
+    async rewriteAuthors(repoPath, mappings) {
+      const git = repoGit(repoPath);
+      // Fetch origin url
+      let originUrl = "";
+      try {
+        originUrl = (await git.raw(["remote", "get-url", "origin"])).trim();
+      } catch {}
+      
+      // Build mailmap content
+      const mailmapLines = mappings.map(m => `${m.newName} <${m.newEmail}> ${m.oldName} <${m.oldEmail}>`);
+      const mailmapContent = mailmapLines.join("\n");
+      
+      const mailmapPath = path.join(os.tmpdir(), "twig-mailmap-" + Date.now() + ".txt");
+      fs.writeFileSync(mailmapPath, mailmapContent, "utf8");
+      
+      // Run filter-repo
+      await git.raw(["filter-repo", "--mailmap", mailmapPath, "--force"]);
+      
+      // Add remote back and push
+      if (originUrl) {
+        await git.raw(["remote", "add", "origin", originUrl]);
+        await git.raw(["push", "--force", "origin", "main"]);
+      }
     }
   }
 });

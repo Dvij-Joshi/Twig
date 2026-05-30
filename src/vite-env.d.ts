@@ -93,6 +93,7 @@ interface Window {
       remoteInfo(repoPath: string): Promise<{
         currentBranch: string;
         trackingBranch: string;
+        remotes: string[];
         ahead: number;
         behind: number;
         incoming: Array<{ hash: string; date: string; message: string; author_name: string; author_email: string; refs: string }>;
@@ -136,6 +137,17 @@ interface Window {
       stashPop(repoPath: string, index: number): Promise<void>;
       stashApply(repoPath: string, index: number): Promise<void>;
       stashDrop(repoPath: string, index: number): Promise<void>;
+      init(repoPath: string): Promise<void>;
+      addRemote(repoPath: string, name: string, url: string): Promise<void>;
+      setRemoteUrl(repoPath: string, name: string, url: string): Promise<void>;
+      getRemoteUrl(repoPath: string, name: string): Promise<string>;
+      getConfig(repoPath: string, key: string): Promise<string>;
+      setConfig(repoPath: string, key: string, value: string): Promise<void>;
+      getUniqueAuthors(repoPath: string): Promise<Array<{ name: string; email: string }>>;
+      rewriteAuthors(
+        repoPath: string,
+        mappings: Array<{ oldName: string; oldEmail: string; newName: string; newEmail: string }>
+      ): Promise<void>;
     };
   };
 }
