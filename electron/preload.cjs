@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, shell } = require("electron");
 const simpleGit = require("simple-git");
 const fs = require("fs");
 const os = require("os");
@@ -99,8 +99,14 @@ function parseDecoratedLog(output) {
 
 contextBridge.exposeInMainWorld("electron", {
   platform: process.platform,
+  openExternal(url) {
+    return shell.openExternal(url);
+  },
   openRepositoryFolder() {
     return ipcRenderer.invoke("repo:open-folder");
+  },
+  selectCloneTarget() {
+    return ipcRenderer.invoke("repo:select-clone-target");
   },
   git: {
     log(repoPath) {
@@ -111,6 +117,9 @@ contextBridge.exposeInMainWorld("electron", {
     },
     status(repoPath) {
       return repoGit(repoPath).status();
+    },
+    async clone(url, localPath) {
+      await simpleGit().clone(url, localPath);
     },
     async changedFiles(repoPath, commitHash) {
       const output = await repoGit(repoPath).raw([

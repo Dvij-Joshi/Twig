@@ -1,6 +1,64 @@
 import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import pkg from "../package.json";
+import type {
+  ChangedFile,
+  Commit,
+  GitInspectResult,
+  RemoteInfo,
+  StashEntry
+} from "../electron/preload.cjs";
+
+function GitIllustration({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: 'auto', opacity: 0.8 }}>
+      {/* Base line (main branch) */}
+      <path d="M 30 60 L 160 60" stroke="#8a5a44" strokeWidth="3" strokeLinecap="round" />
+      
+      {/* Top branch */}
+      <path d="M 60 60 C 80 60 80 30 100 30 L 130 30 C 140 30 145 40 145 50" stroke="#8a5a44" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {/* Arrow for top branch */}
+      <path d="M 140 45 L 145 50 L 140 55" stroke="#8a5a44" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      
+      {/* Bottom branch */}
+      <path d="M 60 60 C 80 60 80 100 100 100 L 130 100 C 145 100 150 80 160 60" stroke="#8a5a44" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {/* Arrow for bottom branch */}
+      <path d="M 155 65 L 160 60 L 150 60" stroke="#8a5a44" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      
+      {/* Middle sub-branch */}
+      <path d="M 100 100 C 110 100 110 80 120 80 L 140 80 C 150 80 155 70 160 60" stroke="#8a5a44" strokeWidth="3" fill="none" strokeLinecap="round" />
+
+      {/* Dashed line top */}
+      <path d="M 60 60 L 60 30" stroke="#8a5a44" strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" />
+      <path d="M 50 30 L 70 30" stroke="#8a5a44" strokeWidth="2" strokeLinecap="round" />
+      <path d="M 50 24 L 70 24" stroke="#8a5a44" strokeWidth="2" strokeLinecap="round" />
+      <path d="M 50 18 L 70 18" stroke="#8a5a44" strokeWidth="2" strokeLinecap="round" />
+
+      {/* Dashed line bottom right */}
+      <path d="M 140 80 C 150 80 150 100 160 100 L 175 100" stroke="#8a5a44" strokeWidth="2" strokeDasharray="4 4" fill="none" strokeLinecap="round" />
+      <path d="M 170 95 L 175 100 L 170 105" stroke="#8a5a44" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* Nodes - Main branch */}
+      <circle cx="30" cy="60" r="7" fill="#8a5a44" />
+      <circle cx="60" cy="60" r="7" fill="#c38e70" stroke="#8a5a44" strokeWidth="2" />
+      <circle cx="100" cy="60" r="7" fill="#a46d53" />
+      <circle cx="130" cy="60" r="7" fill="#a46d53" />
+      <circle cx="170" cy="60" r="8" fill="#f4d4ba" stroke="#8a5a44" strokeWidth="2" />
+
+      {/* Nodes - Top branch */}
+      <circle cx="100" cy="30" r="7" fill="#a46d53" />
+
+      {/* Nodes - Bottom branch */}
+      <circle cx="100" cy="100" r="7" fill="#f4d4ba" stroke="#8a5a44" strokeWidth="2" />
+      <circle cx="130" cy="100" r="7" fill="#f4d4ba" stroke="#8a5a44" strokeWidth="2" />
+      
+      {/* Nodes - Middle sub-branch */}
+      <circle cx="120" cy="80" r="7" fill="#f4d4ba" stroke="#8a5a44" strokeWidth="2" />
+      <circle cx="140" cy="80" r="7" fill="#f4d4ba" stroke="#8a5a44" strokeWidth="2" />
+    </svg>
+  );
+}
 
 function TwigLogo({ className, style }: { className?: string, style?: React.CSSProperties }) {
   return (
@@ -207,14 +265,300 @@ function fileIcon(status: FileStatus) {
   return "description";
 }
 
+// ─────────────────────────────────────────────────────────────
+// BugReport Modal
+// ─────────────────────────────────────────────────────────────
+function BugReportModal({ onClose }: { onClose: () => void }) {
+  const [title, setTitle] = useState("");
+  const [screen, setScreen] = useState("History");
+  const [severity, setSeverity] = useState("medium");
+  const [steps, setSteps] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setStatus("submitting");
+    setMessage("");
+
+    try {
+      const res = await fetch("http://localhost:5000/api/bugs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, screen, severity, steps })
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed to submit bug report.");
+      }
+      setStatus("success");
+      setMessage("Bug reported, thank you!");
+      setTimeout(() => onClose(), 3000);
+    } catch (err: any) {
+      setStatus("error");
+      setMessage(err.message || "An error occurred.");
+    }
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="bug-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>Report a Bug</h2>
+        </div>
+        <div className="modal-body">
+          <form id="bug-report-form" onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            <div>
+              <label style={{ display: "block", marginBottom: 6, fontSize: 13, fontWeight: 500, color: "var(--muted)" }}>Bug Title *</label>
+              <input
+                type="text"
+                autoFocus
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g., Cannot switch branches"
+                style={{ width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid var(--outline)", background: "var(--surface)", color: "var(--text)" }}
+              />
+            </div>
+            <div>
+              <label style={{ display: "block", marginBottom: 6, fontSize: 13, fontWeight: 500, color: "var(--muted)" }}>Which screen?</label>
+              <select
+                value={screen}
+                onChange={(e) => setScreen(e.target.value)}
+                style={{ width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid var(--outline)", background: "var(--surface)", color: "var(--text)" }}
+              >
+                {["History", "Graph", "Staging", "Compare", "Branch Modal", "Settings", "Welcome", "Other"].map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={{ display: "block", marginBottom: 6, fontSize: 13, fontWeight: 500, color: "var(--muted)" }}>Severity</label>
+              <div className="severity-toggle">
+                {["low", "medium", "critical"].map(s => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={severity === s ? "active" : ""}
+                    onClick={() => setSeverity(s)}
+                  >
+                    {s.charAt(0).toUpperCase() + s.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label style={{ display: "block", marginBottom: 6, fontSize: 13, fontWeight: 500, color: "var(--muted)" }}>Message</label>
+              <textarea
+                value={steps}
+                onChange={(e) => setSteps(e.target.value)}
+                rows={4}
+                placeholder="Please describe the bug in detail..."
+                style={{ width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid var(--outline)", background: "var(--surface)", color: "var(--text)", resize: "vertical", fontFamily: "inherit" }}
+              />
+            </div>
+          </form>
+        </div>
+        <div className="modal-actions" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px", borderTop: "1px solid var(--outline)", background: "var(--surface)" }}>
+          {status !== "idle" && status !== "submitting" ? (
+            <span className={`bug-status-msg ${status}`}>
+              <span className="material-symbols-outlined" style={{ fontSize: 18 }}>{status === "success" ? "check_circle" : "error"}</span>
+              {message}
+            </span>
+          ) : <span />}
+          <div style={{ display: "flex", gap: "12px" }}>
+            <button type="button" className="secondary-button" onClick={onClose} disabled={status === "submitting"}>
+              Cancel
+            </button>
+            <button type="submit" form="bug-report-form" className="primary-button" disabled={!title.trim() || status === "submitting"}>
+              {status === "submitting" ? "Submitting..." : "Submit Bug"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Update Modal
+// ─────────────────────────────────────────────────────────────
+function UpdateModal({
+  info,
+  currentVersion,
+  onClose
+}: {
+  info: { version: string; downloadUrl: string };
+  currentVersion: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="bug-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>Update Available!</h2>
+        </div>
+        <div className="modal-body">
+          <p style={{ fontSize: 14, color: "var(--text)" }}>
+            Version <strong>{info.version}</strong> is available! You are currently on version <strong>{currentVersion}</strong>.
+          </p>
+        </div>
+        <div className="modal-actions" style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "16px", borderTop: "1px solid var(--outline)", background: "var(--surface)" }}>
+          <div style={{ display: "flex", gap: "12px" }}>
+            <button type="button" className="secondary-button" onClick={onClose}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => {
+                window.electron.openExternal(info.downloadUrl);
+                onClose();
+              }}
+            >
+              Download Update
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CloneModal({ onClose, onCloned }: { onClose: () => void; onCloned: (path: string) => void }) {
+  const [step, setStep] = useState<"url" | "location" | "cloning" | "done">("url");
+  const [url, setUrl] = useState("");
+  const [location, setLocation] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function pickLocation() {
+    const dir = await window.electron.selectCloneTarget();
+    if (dir) setLocation(dir);
+  }
+
+  async function startClone() {
+    if (!url.trim() || !location.trim()) return;
+    setStep("cloning");
+    setError(null);
+    try {
+      const repoName = url.trim().replace(/\.git$/, "").split("/").pop() || "repo";
+      const dest = `${location}${location.endsWith("\\") || location.endsWith("/") ? "" : "/"}${repoName}`;
+      await window.electron.git.clone(url.trim(), dest);
+      setStep("done");
+      setTimeout(() => onCloned(dest), 800);
+    } catch (e: unknown) {
+      setError(String((e as Error)?.message ?? e));
+      setStep("location");
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-box clone-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>
+            <span className="material-symbols-outlined">download</span>
+            Clone Repository
+          </h2>
+          <button className="icon-button" type="button" onClick={onClose}>
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        {/* Step indicators */}
+        <div className="clone-steps">
+          {(["url", "location", "cloning"] as const).map((s, i) => (
+            <div key={s} className={`clone-step ${step === s ? "active" : (step === "done" || (step === "location" && i === 0) || (step === "cloning" && i < 2)) ? "done" : ""}` }>
+              <div className="clone-step-dot">{i + 1}</div>
+              <span>{s === "url" ? "Repository URL" : s === "location" ? "Clone Location" : "Cloning"}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Step: URL */}
+        {step === "url" && (
+          <div className="clone-step-body">
+            <label className="clone-label">Repository URL</label>
+            <input
+              autoFocus
+              className="clone-input"
+              placeholder="https://github.com/user/repo.git"
+              type="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && url.trim() && setStep("location")}
+            />
+            <p className="clone-hint">Paste a HTTPS or SSH repository URL</p>
+            <div className="modal-actions">
+              <button className="secondary-button" type="button" onClick={onClose}>Cancel</button>
+              <button className="primary-button" type="button" disabled={!url.trim()} onClick={() => setStep("location")}>
+                Next
+                <span className="material-symbols-outlined">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Step: Location */}
+        {step === "location" && (
+          <div className="clone-step-body">
+            <label className="clone-label">Clone into folder</label>
+            <div className="clone-location-row">
+              <input
+                className="clone-input"
+                placeholder="Select a folder…"
+                readOnly
+                type="text"
+                value={location}
+              />
+              <button className="secondary-button" type="button" onClick={pickLocation}>
+                <span className="material-symbols-outlined">folder_open</span>
+                Browse
+              </button>
+            </div>
+            <p className="clone-hint">A sub-folder named after the repository will be created here.</p>
+            {error && <p className="error-card">{error}</p>}
+            <div className="modal-actions">
+              <button className="secondary-button" type="button" onClick={() => setStep("url")}>
+                <span className="material-symbols-outlined">arrow_back</span>
+                Back
+              </button>
+              <button className="primary-button" type="button" disabled={!location.trim()} onClick={startClone}>
+                <span className="material-symbols-outlined">download</span>
+                Clone
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Step: Cloning progress */}
+        {(step === "cloning" || step === "done") && (
+          <div className="clone-step-body clone-progress">
+            <div className={`clone-spinner ${step === "done" ? "done" : ""}`}>
+              {step === "done"
+                ? <span className="material-symbols-outlined" style={{ fontSize: 48, color: "var(--primary)" }}>check_circle</span>
+                : <span className="material-symbols-outlined spin" style={{ fontSize: 48, color: "var(--primary)" }}>progress_activity</span>
+              }
+            </div>
+            <p className="clone-progress-msg">
+              {step === "done" ? "Cloned successfully! Opening…" : `Cloning from ${url.trim().split("/").pop()}…`}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function WelcomeScreen({
   recentRepos,
   onOpen,
+  onClone,
   onSelectRecent,
   onClearRecent
 }: {
   recentRepos: string[];
   onOpen: () => void;
+  onClone: () => void;
   onSelectRecent: (path: string) => void;
   onClearRecent: () => void;
 }) {
@@ -233,88 +577,106 @@ function WelcomeScreen({
           <h3>Getting Started</h3>
           
           <div className="tip-item">
-            <span className="material-symbols-outlined">call_split</span>
+            <span className="material-symbols-outlined">account_tree</span>
             <div>
-              <strong>Quick Tip: Visualize branch history</strong>
-              <p>Visualize the visual branch history, and animation it to branches-see to control.</p>
+              <strong>Visualize your git tree</strong>
+              <p>See your commit history, branches, and merges at a glance in the interactive graph.</p>
             </div>
           </div>
 
           <div className="tip-item">
-            <span className="material-symbols-outlined">pan_tool_alt</span>
+            <span className="material-symbols-outlined">rule</span>
             <div>
-              <strong>Tip: Drag & drop to rebase</strong>
-              <p>Learn how drag & drop to rebase.</p>
+              <strong>Stage files with ease</strong>
+              <p>Review diffs line-by-line and selectively stage lines or entire files quickly.</p>
             </div>
           </div>
 
           <div className="tip-item">
-            <span className="material-symbols-outlined">auto_awesome</span>
+            <span className="material-symbols-outlined">dashboard</span>
             <div>
-              <strong>Tip: Commit with AI assistance</strong>
-              <p>Commit with AI assistance tools and commit with AI assistance.</p>
+              <strong>Manage multiple repositories</strong>
+              <p>Quickly jump between your local projects right from the Welcome Screen dashboard.</p>
             </div>
           </div>
         </div>
 
         <div className="welcome-illustration">
-          <span className="material-symbols-outlined">route</span>
+          <GitIllustration />
         </div>
       </aside>
 
       {/* Right Content */}
-      <section className="welcome-content">
-        <div className="welcome-actions-row">
-          <button className="primary-button-lg" type="button" onClick={onOpen}>
-            <span className="material-symbols-outlined">folder_open</span>
-            Open Repository
-          </button>
-          <button className="secondary-button-lg" type="button">
-            <span className="material-symbols-outlined">add</span>
-            Clone Repository
-          </button>
-        </div>
-
-        <div className="recent-projects-section">
-          <div className="recent-header">
-            <h2>Recent Projects</h2>
-            <button type="button" onClick={onClearRecent}>Clear</button>
-          </div>
-
-          <div className="recent-grid">
-            {recentRepos.map((path) => (
-              <button 
-                key={path} 
-                className="recent-card" 
-                type="button" 
-                onClick={() => onSelectRecent(path)}
-              >
-                <div className="recent-card-top">
-                  <div className="recent-card-icon">
-                    <span className="material-symbols-outlined">folder</span>
-                  </div>
-                  <div className="recent-card-info">
-                    <strong>{repoName(path)}</strong>
-                    <code>{path}</code>
-                  </div>
-                </div>
-                <div className="recent-card-bottom">
-                  <span className="recent-branch">
-                    <span className="material-symbols-outlined">account_tree</span>
-                    main
-                  </span>
-                  <span className="recent-time">last opened recently</span>
-                </div>
+      <section className={`welcome-content ${recentRepos.length === 0 ? "empty" : ""}`}>
+        {recentRepos.length > 0 ? (
+          <>
+            <div className="welcome-actions-row">
+              <button className="primary-button-lg" type="button" onClick={onOpen}>
+                <span className="material-symbols-outlined">folder_open</span>
+                Open Repository
               </button>
-            ))}
+              <button className="secondary-button-lg" type="button" onClick={onClone}>
+                <span className="material-symbols-outlined">download</span>
+                Clone Repository
+              </button>
+            </div>
+
+            <div className="recent-projects-section">
+              <div className="recent-header">
+                <h2>Recent Projects</h2>
+                <button type="button" onClick={onClearRecent}>Clear</button>
+              </div>
+
+              <div className="recent-grid">
+                {recentRepos.map((path) => (
+                  <button 
+                    key={path} 
+                    className="recent-card" 
+                    type="button" 
+                    onClick={() => onSelectRecent(path)}
+                  >
+                    <div className="recent-card-top">
+                      <div className="recent-card-icon">
+                        <span className="material-symbols-outlined">folder</span>
+                      </div>
+                      <div className="recent-card-info">
+                        <strong>{repoName(path)}</strong>
+                        <code>{path}</code>
+                      </div>
+                    </div>
+                    <div className="recent-card-bottom">
+                      <span className="recent-branch">
+                        <span className="material-symbols-outlined">account_tree</span>
+                        main
+                      </span>
+                      <span className="recent-time">last opened recently</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="welcome-empty-state">
+            <div className="welcome-empty-icon">
+              <span className="material-symbols-outlined">source_environment</span>
+            </div>
+            <h2>Welcome to Twig</h2>
+            <p>Open an existing Git repository from your computer, or clone one from the web to get started.</p>
+            <div className="welcome-actions-row centered">
+              <button className="primary-button-lg" type="button" onClick={onOpen}>
+                <span className="material-symbols-outlined">folder_open</span>
+                Open Repository
+              </button>
+              <button className="secondary-button-lg" type="button" onClick={onClone}>
+                <span className="material-symbols-outlined">download</span>
+                Clone Repository
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="welcome-footer">
-          <button type="button">
-            <span className="material-symbols-outlined">settings</span>
-            Preferences
-          </button>
           <button type="button">
             <span className="material-symbols-outlined">help</span>
             Help & Support
@@ -332,7 +694,10 @@ function Sidebar({
   activeBranch,
   onViewChange,
   onOpen,
-  onBranchClick
+  onBranchClick,
+  onGoHome,
+  onOpenSupport,
+  onCheckForUpdates
 }: {
   repoPath: string;
   repo: GitInspectResult | null;
@@ -341,6 +706,9 @@ function Sidebar({
   onViewChange: (view: View) => void;
   onOpen: () => void;
   onBranchClick: (branch: string) => void;
+  onGoHome: () => void;
+  onOpenSupport: () => void;
+  onCheckForUpdates: () => void;
 }) {
   const branches = repo?.branches.all.filter((branch) => !branch.startsWith("remotes/")) ?? [];
 
@@ -429,9 +797,17 @@ function Sidebar({
           <span className="material-symbols-outlined">settings</span>
           Settings
         </button>
-        <button type="button">
+        <button type="button" onClick={onOpenSupport}>
           <span className="material-symbols-outlined">help</span>
           Support
+        </button>
+        <button type="button" onClick={onCheckForUpdates}>
+          <span className="material-symbols-outlined">update</span>
+          Check for Updates
+        </button>
+        <button type="button" className="sidebar-home-btn" onClick={onGoHome} title="Back to Welcome Screen">
+          <span className="material-symbols-outlined">home</span>
+          Home
         </button>
       </div>
     </aside>
@@ -1278,6 +1654,14 @@ function TopBar({
   onGitAction: (action: "pull" | "push" | "fetch") => void;
   onBranchModal: () => void;
 }) {
+  const [showComingSoon, setShowComingSoon] = useState(false);
+
+  const handleTerminalClick = () => {
+    if (showComingSoon) return;
+    setShowComingSoon(true);
+    setTimeout(() => setShowComingSoon(false), 2000);
+  };
+
   return (
     <header className="top-bar">
       <div className="top-left">
@@ -1330,9 +1714,16 @@ function TopBar({
           Fetch
         </button>
         <span className="divider" />
-        <button className="icon-button" type="button">
-          <span className="material-symbols-outlined">terminal</span>
-        </button>
+        <div className="coming-soon-wrap">
+          <button className="icon-button" type="button" onClick={handleTerminalClick}>
+            <span className="material-symbols-outlined">terminal</span>
+          </button>
+          {showComingSoon && (
+            <div className="coming-soon-badge" role="tooltip">
+              Coming soon
+            </div>
+          )}
+        </div>
         <button className="icon-button" type="button" onClick={onRefresh}>
           <span className="material-symbols-outlined">refresh</span>
         </button>
@@ -1498,6 +1889,7 @@ function GraphScreen({
   fileError,
   onSelectCommit,
   onSelectFile,
+  onCheckoutCommit,
 }: {
   repoPath: string;
   commits: GraphCommit[];
@@ -1510,6 +1902,7 @@ function GraphScreen({
   fileError: string | null;
   onSelectCommit: (c: GraphCommit) => void;
   onSelectFile: (f: ChangedFile) => void;
+  onCheckoutCommit?: (hash: string) => void;
 }) {
   const layout = useMemo(() => buildGraphLayout(commits), [commits]);
 
@@ -1656,6 +2049,17 @@ function GraphScreen({
                     ))}
                   </p>
                 )}
+                {onCheckoutCommit && (
+                  <button 
+                    className="secondary-button" 
+                    type="button" 
+                    style={{ marginTop: 12, fontSize: 12, padding: "4px 8px" }}
+                    onClick={() => onCheckoutCommit(selectedCommit.hash)}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: 14, marginRight: 4 }}>undo</span>
+                    Checkout this commit
+                  </button>
+                )}
               </div>
             </div>
             <div className="inspector-files">
@@ -1762,7 +2166,8 @@ function HistoryScreen({
   onBranchChange,
   onAuthorChange,
   onSelectCommit,
-  onSelectFile
+  onSelectFile,
+  onCheckoutCommit,
 }: {
   repo: GitInspectResult;
   commits: Commit[];
@@ -1782,6 +2187,7 @@ function HistoryScreen({
   onAuthorChange: (a: string) => void;
   onSelectCommit: (commit: Commit) => void;
   onSelectFile: (file: ChangedFile) => void;
+  onCheckoutCommit?: (hash: string) => void;
 }) {
   const headHash = repo.log.latest?.hash;
 
@@ -1850,31 +2256,60 @@ function HistoryScreen({
       <aside className="commit-inspector">
         <div className="inspector-header">
           <h2>Commit Details</h2>
-          <button className="icon-button" type="button">
-            <span className="material-symbols-outlined">more_vert</span>
-          </button>
         </div>
-        <div className="inspector-files">
-          <h3>Changed Files ({changedFiles.length})</h3>
-          {loadingFiles ? <p className="muted">Loading changed files...</p> : null}
-          {fileError ? <p className="error-card">{fileError}</p> : null}
-          {changedFiles.map((file) => (
-            <button
-              className={selectedFile === file.path ? "file-row selected" : "file-row"}
-              key={file.path}
-              type="button"
-              onClick={() => onSelectFile(file)}
-            >
-              <span className={`status-square ${file.status}`}>{statusLetter(file.status)}</span>
-              <code>{file.path}</code>
-            </button>
-          ))}
-        </div>
-        <DiffPanel
-          diffRows={diffRows}
-          filePath={selectedFile}
-          isLoading={loadingDiff}
-        />
+        {selectedCommit ? (
+          <>
+            <div className="inspector-commit-summary">
+              <div className="commit-avatar large" style={{ background: avatarColor(selectedCommit.author_name) }}>
+                {initials(selectedCommit.author_name)}
+              </div>
+              <div>
+                <p className="inspector-commit-msg">{selectedCommit.message}</p>
+                <p className="inspector-commit-meta">
+                  <strong>{selectedCommit.author_name}</strong>
+                  {" · "}
+                  <code>{selectedCommit.hash.slice(0, 12)}</code>
+                  {" · "}
+                  {formatDate(selectedCommit.date)}
+                </p>
+                {onCheckoutCommit && (
+                  <button 
+                    className="secondary-button" 
+                    type="button" 
+                    style={{ marginTop: 12, fontSize: 12, padding: "4px 8px" }}
+                    onClick={() => onCheckoutCommit(selectedCommit.hash)}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: 14, marginRight: 4 }}>undo</span>
+                    Checkout this commit
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="inspector-files">
+              <h3>Changed Files ({changedFiles.length})</h3>
+              {loadingFiles ? <p className="muted">Loading changed files...</p> : null}
+              {fileError ? <p className="error-card">{fileError}</p> : null}
+              {changedFiles.map((file) => (
+                <button
+                  className={selectedFile === file.path ? "file-row selected" : "file-row"}
+                  key={file.path}
+                  type="button"
+                  onClick={() => onSelectFile(file)}
+                >
+                  <span className={`status-square ${file.status}`}>{statusLetter(file.status)}</span>
+                  <code>{file.path}</code>
+                </button>
+              ))}
+            </div>
+            <DiffPanel
+              diffRows={diffRows}
+              filePath={selectedFile}
+              isLoading={loadingDiff}
+            />
+          </>
+        ) : (
+          <p className="muted" style={{ padding: 24 }}>Select a commit to view details.</p>
+        )}
       </aside>
     </div>
   );
@@ -2346,6 +2781,11 @@ function App() {
     });
   }
 
+  function goHome() {
+    setRepoPath(null);
+    setRepo(null);
+  }
+
   // refreshRepo accepts an explicit path to avoid stale-closure bugs.
   // All callers (stage, unstage, commit, gitAction) pass the current
   // repoPath directly so the correct repository is always used.
@@ -2637,6 +3077,19 @@ function App() {
       .catch((e) => setMessage(`❌ Checkout failed: ${String(e?.message ?? e)}`));
   }
 
+  function checkoutCommit(hash: string) {
+    if (!repoPath) return;
+    const path_ = repoPath;
+    setMessage(`⏳ Checking out ${hash.slice(0, 7)}…`);
+    git
+      .checkout(path_, hash)
+      .then(() => {
+        setMessage(`✅ Detached HEAD at ${hash.slice(0, 7)}.`);
+        refreshRepo(path_);
+      })
+      .catch((e) => setMessage(`❌ Checkout failed: ${String(e?.message ?? e)}`));
+  }
+
   function createBranch(name: string, checkoutImmediately: boolean) {
     if (!repoPath) return;
     const path_ = repoPath;
@@ -2700,17 +3153,48 @@ function App() {
     return () => clearTimeout(t);
   }, [message]);
 
+  const [showCloneModal, setShowCloneModal] = useState(false);
+  const [showBugReportModal, setShowBugReportModal] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<{ version: string; downloadUrl: string } | null>(null);
+
+  const checkForUpdates = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/version");
+      if (!res.ok) throw new Error("Failed to check version");
+      const data = await res.json();
+      if (data.version !== pkg.version) {
+        setUpdateInfo(data);
+      } else {
+        setMessage("You are on the latest version");
+      }
+    } catch (err) {
+      setMessage("Failed to check for updates");
+    }
+  };
+
   if (!repoPath) {
     return (
-      <WelcomeScreen
-        recentRepos={recentRepos}
-        onClearRecent={() => {
-          setRecentRepos([]);
-          localStorage.removeItem("twig-recent-repos");
-        }}
-        onOpen={openRepository}
-        onSelectRecent={rememberRepo}
-      />
+      <>
+        <WelcomeScreen
+          recentRepos={recentRepos}
+          onClearRecent={() => {
+            setRecentRepos([]);
+            localStorage.removeItem("twig-recent-repos");
+          }}
+          onOpen={openRepository}
+          onClone={() => setShowCloneModal(true)}
+          onSelectRecent={rememberRepo}
+        />
+        {showCloneModal && (
+          <CloneModal
+            onClose={() => setShowCloneModal(false)}
+            onCloned={(path) => {
+              setShowCloneModal(false);
+              rememberRepo(path);
+            }}
+          />
+        )}
+      </>
     );
   }
 
@@ -2727,6 +3211,9 @@ function App() {
           setHistoryBranch(branch);
           setActiveView("history");
         }}
+        onGoHome={goHome}
+        onOpenSupport={() => setShowBugReportModal(true)}
+        onCheckForUpdates={checkForUpdates}
       />
       <div className="app-workspace">
         <TopBar
@@ -2772,6 +3259,7 @@ function App() {
               onBranchChange={setHistoryBranch}
               onSelectCommit={selectCommit}
               onSelectFile={selectHistoryFile}
+              onCheckoutCommit={checkoutCommit}
             />
           ) : null
         ) : activeView === "graph" ? (
@@ -2787,6 +3275,7 @@ function App() {
             fileError={graphFileError}
             onSelectCommit={selectGraphCommit}
             onSelectFile={selectGraphFile}
+            onCheckoutCommit={checkoutCommit}
           />
         ) : activeView === "staging" ? (
           <StagingScreen
@@ -2846,6 +3335,16 @@ function App() {
           repoPath={repoPath}
           onClose={() => setGitActionPanel(null)}
           onExecute={executeGitAction}
+        />
+      )}
+      {showBugReportModal && (
+        <BugReportModal onClose={() => setShowBugReportModal(false)} />
+      )}
+      {updateInfo && (
+        <UpdateModal
+          info={updateInfo}
+          currentVersion={pkg.version}
+          onClose={() => setUpdateInfo(null)}
         />
       )}
     </div>

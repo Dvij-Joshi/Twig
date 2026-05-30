@@ -21,6 +21,19 @@ ipcMain.handle("repo:open-folder", async () => {
   return result.filePaths[0] ?? null;
 });
 
+ipcMain.handle("repo:select-clone-target", async () => {
+  const result = await dialog.showOpenDialog({
+    title: "Select folder to clone into",
+    properties: ["openDirectory", "createDirectory"]
+  });
+
+  if (result.canceled) {
+    return null;
+  }
+
+  return result.filePaths[0] ?? null;
+});
+
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 1200,

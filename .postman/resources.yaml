@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 59d9d42a-ed64-43c1-84cd-69006de18b27
+
+localResources:
+  docs:
+    - ..\stitch\warm_technicality\DESIGN.md

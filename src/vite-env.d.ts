@@ -4,10 +4,12 @@ interface Window {
   electron: {
     platform: NodeJS.Platform;
     openRepositoryFolder(): Promise<string | null>;
+    selectCloneTarget(): Promise<string | null>;
     git: {
       log(repoPath: string): Promise<unknown>;
       branches(repoPath: string): Promise<unknown>;
       status(repoPath: string): Promise<unknown>;
+      clone(url: string, localPath: string): Promise<void>;
       statusDetails(repoPath: string): Promise<unknown>;
       stage(repoPath: string, filePath?: string): Promise<unknown>;
       unstage(repoPath: string, filePath?: string): Promise<unknown>;
