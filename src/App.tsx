@@ -2975,7 +2975,7 @@ function App() {
 
   // Check policy version on startup
   useEffect(() => {
-    fetch("http://localhost:5000/api/policy") // local testing, or the render url
+    fetch("https://twig-server.onrender.com/api/policy")
       .then((res) => res.json())
       .then((data: PolicyData) => {
         const storedVersion = localStorage.getItem("twig_policy_version");
