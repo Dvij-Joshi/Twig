@@ -23,7 +23,7 @@ const Download = () => {
       console.error("Failed to increment download count", e);
     }
     // Redirect to GitHub releases
-    window.location.href = "https://github.com/Dvij-Joshi/Twig/releases/latest/download/Twig.Setup.1.0.0.exe";
+    window.location.href = "https://github.com/Dvij-Joshi/twig-releases/releases/latest/download/Twig.Setup.1.0.0.exe";
   };
 
   return (
