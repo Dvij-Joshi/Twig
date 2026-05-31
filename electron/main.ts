@@ -22,15 +22,34 @@ ipcMain.handle("repo:open-folder", async () => {
 });
 
 ipcMain.handle("repo:select-clone-target", async () => {
-  const result = await dialog.showOpenDialog({
+  const win = BrowserWindow.getFocusedWindow();
+  const result = await dialog.showOpenDialog(win!, {
     title: "Select folder to clone into",
     properties: ["openDirectory", "createDirectory"]
   });
+  if (result.canceled) return null;
+  return result.filePaths[0] ?? null;
+});
 
-  if (result.canceled) {
-    return null;
-  }
+ipcMain.handle("file:select-single", async (_, defaultPath) => {
+  const win = BrowserWindow.getFocusedWindow();
+  const result = await dialog.showOpenDialog(win!, {
+    title: "Select a file to ignore",
+    defaultPath: typeof defaultPath === "string" ? defaultPath : undefined,
+    properties: ["openFile"]
+  });
+  if (result.canceled) return null;
+  return result.filePaths[0] ?? null;
+});
 
+ipcMain.handle("folder:select-single", async (_, defaultPath) => {
+  const win = BrowserWindow.getFocusedWindow();
+  const result = await dialog.showOpenDialog(win!, {
+    title: "Select a folder to ignore",
+    defaultPath: typeof defaultPath === "string" ? defaultPath : undefined,
+    properties: ["openDirectory"]
+  });
+  if (result.canceled) return null;
   return result.filePaths[0] ?? null;
 });
 

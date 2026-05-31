@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Twig - Git, finally visual.</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="header-logo">
+        <img src="logo.png" alt="Twig logo" class="header-logo-img" />
+        <span class="logo">Twig</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pro">Pro</a>
+        <a href="#support">Support</a>
+      </nav>
+      <button class="primary-btn header-btn">Download</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero">
+
+    <div class="hero-bg" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-main-grid">
+
+        <!-- Left: badge + title -->
+        <div class="hero-text-side">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            v1.0 &mdash; Free for personal use
+          </div>
+
+          <h1 class="hero-title">
+            Git,<br>
+            <em>finally</em><br>
+            <span class="hero-type-line"><span id="typewriter-text"></span><span class="type-cursor">|</span></span>
+          </h1>
+        </div>
+
+        <!-- Right: logo -->
+        <div class="hero-logo-side">
+          <img src="logo.png" alt="Twig" class="hero-logo-large" />
+        </div>
+
+      </div>
+
+      <div class="hero-foot">
+        <p class="hero-desc">Enterprise-grade visual Git client &mdash; no terminal required.</p>
+        <div class="hero-actions">
+          <button class="primary-btn hero-dl-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download for Windows
+          </button>
+          <button class="secondary-btn">View on GitHub</button>
+          <span class="hero-stat-inline">
+            <span class="waitlist-dot"></span>
+            50,000+ downloads
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Screenshot reveals on scroll -->
+    <div class="hero-visual-block">
+      <div class="hero-screenshot">
+        <img src="dashboard.png" alt="Twig dashboard" class="dashboard-img" />
+      </div>
+    </div>
+
+    <div class="hero-proof-bar">
+      <div class="container hero-proof-inner">
+        <span class="proof-item">Visual Commit Graph</span>
+        <span class="proof-sep">/</span>
+        <span class="proof-item">One-click Staging</span>
+        <span class="proof-sep">/</span>
+        <span class="proof-item">Branch Management</span>
+        <span class="proof-sep">/</span>
+        <span class="proof-item">Inline Diff Viewer</span>
+        <span class="proof-sep">/</span>
+        <span class="proof-item">No Terminal Required</span>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- Features Section -->
+  <section id="features">
+    <div class="container">
+
+      <div class="features-header">
+        <div class="features-header-left">
+          <p class="features-eyebrow">Features</p>
+          <h2 class="features-title">Everything you need,<br>nothing you don't.</h2>
+        </div>
+        <div class="features-header-right">
+          <p class="features-header-desc">Built for developers who care about their workflow. Every feature is intentional — nothing bloated, nothing missing.</p>
+          <p class="features-count"><span>04</span> core features</p>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        
+        <!-- 1 -->
+        <div class="feature-card">
+          <div class="feature-card-content">
+            <div class="feature-icon" style="background: #CC785C; color: white;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/><path d="M12 2v20"/><path d="M6 18a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/><path d="M6 15v-1a4 4 0 0 1 4-4h2"/></svg>
+            </div>
+            <h3 class="feature-card-title">Commit Graph</h3>
+            <p class="feature-card-desc">See your entire repo history visually. Understand branches, merges, and the timeline of your project at a glance.</p>
+          </div>
+          <div class="feature-card-img-wrap">
+            <img src="./assets/graph.png" alt="Commit Graph">
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="feature-card">
+          <div class="feature-card-content">
+            <div class="feature-icon" style="background: #2E8B57; color: white;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            </div>
+            <h3 class="feature-card-title">Staging Area</h3>
+            <p class="feature-card-desc">Stage files and commit without terminal. Select exactly which changes to include in your next commit with precision.</p>
+          </div>
+          <div class="feature-card-img-wrap">
+            <img src="./assets/staging.png" alt="Staging Area">
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="feature-card">
+          <div class="feature-card-content">
+            <div class="feature-icon" style="background: #E5E5E5; color: #333;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+            </div>
+            <h3 class="feature-card-title">Branch Management</h3>
+            <p class="feature-card-desc">Create, merge, and delete branches visually. Switch context safely without fear of losing uncommitted work.</p>
+          </div>
+          <div class="feature-card-img-wrap">
+            <img src="./assets/Branch.png" alt="Branch Management">
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="feature-card">
+          <div class="feature-card-content">
+            <div class="feature-icon" style="background: #E5E1DD; color: #333;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="12" y1="12" x2="12" y2="18"/></svg>
+            </div>
+            <h3 class="feature-card-title">Diff Viewer</h3>
+            <p class="feature-card-desc">See exactly what changed, line by line. Syntax highlighted diffs make reviewing code before committing a breeze.</p>
+          </div>
+          <div class="feature-card-img-wrap">
+            <img src="./assets/Diff-Viewer.png" alt="Diff Viewer">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Pro Section & Survey --  <!-- Pro Section & Survey -->
+  <section id="pro">
+    <div class="container pro-unified-container">
+      
+      <!-- Centered Header -->
+      <div class="pro-header-center">
+        <p class="pro-eyebrow">Coming Soon</p>
+        <h2 class="pro-title">Twig Pro</h2>
+        <p class="pro-subtitle">Supercharge your workflow with advanced tools.</p>
+      </div>
+
+      <!-- 2-Column Grid -->
+      <div class="pro-unified-grid">
+        
+        <!-- Left Column: Features + Waitlist -->
+        <div class="pro-grid-left">
+          <h3 class="pro-list-title">Pro Features</h3>
+          
+          <div class="pro-features-list">
+            <div class="pro-feature">
+              <div class="pro-icon primary-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+              <div class="pro-text">
+                <h3>AI Commit Messages</h3>
+                <p>Generate descriptive commit messages instantly.</p>
+              </div>
+            </div>
+            <div class="pro-feature">
+              <div class="pro-icon tertiary-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div class="pro-text">
+                <h3>Fix Commit Author History</h3>
+                <p>Easily rewrite author details for past commits.</p>
+              </div>
+            </div>
+            <div class="pro-feature">
+              <div class="pro-icon primary-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+              </div>
+              <div class="pro-text">
+                <h3>Multiple Repo Tabs</h3>
+                <p>Manage several projects simultaneously in one window.</p>
+              </div>
+            </div>
+            <div class="pro-feature">
+              <div class="pro-icon tertiary-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <div class="pro-text">
+                <h3>Priority Support</h3>
+                <p>Get help faster when you need it most.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pro-waitlist-box">
+            <h4>Join the Waitlist</h4>
+            <form id="waitlist-form">
+              <div class="waitlist-input-group">
+                <input type="email" placeholder="Your email address" required />
+                <button type="submit" class="primary-btn">Join Waitlist</button>
+              </div>
+            </form>
+            <p class="waitlist-count">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              450+ developers waiting
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Survey -->
+        <div class="pro-grid-right">
+          <div class="survey-box">
+            <h4 class="survey-box-title">Help shape Twig Pro</h4>
+            
+            <div class="survey-q-group">
+              <p class="survey-q-title">Which features excite you most?</p>
+              <div class="survey-checkbox-list">
+                <label class="survey-cb"><input type="checkbox" name="feature" value="ai_commits"/><span>AI Commit Messages</span></label>
+                <label class="survey-cb"><input type="checkbox" name="feature" value="fix_author"/><span>Fix Commit Author History</span></label>
+                <label class="survey-cb"><input type="checkbox" name="feature" value="repo_tabs"/><span>Multiple Repo Tabs</span></label>
+                <label class="survey-cb"><input type="checkbox" name="feature" value="conflict"/><span>Conflict Resolver</span></label>
+                <label class="survey-cb"><input type="checkbox" name="feature" value="ai_summary"/><span>AI Commit Summary</span></label>
+              </div>
+            </div>
+
+            <div class="survey-q-group">
+              <p class="survey-q-title">How much would you pay for Pro?</p>
+              <div class="survey-radio-grid">
+                <label class="survey-radio"><input type="radio" name="price" value="99"/><span>₹99/month</span></label>
+                <label class="survey-radio"><input type="radio" name="price" value="149"/><span>₹149/month</span></label>
+                <label class="survey-radio"><input type="radio" name="price" value="199"/><span>₹199/month</span></label>
+                <label class="survey-radio"><input type="radio" name="price" value="299"/><span>₹299/month</span></label>
+              </div>
+            </div>
+
+            <div class="survey-q-group">
+              <p class="survey-q-title">Your role?</p>
+              <select name="role" class="survey-dropdown">
+                <option value="" disabled selected>Select role...</option>
+                <option value="student">Student</option>
+                <option value="fresher">Junior Developer</option>
+                <option value="mid">Mid-level Developer</option>
+                <option value="senior">Senior Developer</option>
+                <option value="lead">Team Lead</option>
+              </select>
+            </div>
+
+            <div class="survey-q-group">
+              <p class="survey-q-title">How did you find Twig?</p>
+              <select name="source" class="survey-dropdown">
+                <option value="" disabled selected>Select source...</option>
+                <option value="github">GitHub</option>
+                <option value="reddit">Reddit</option>
+                <option value="google">Google</option>
+                <option value="friend">Friend / Colleague</option>
+              </select>
+            </div>
+
+            <button type="button" id="survey-submit-btn" class="survey-submit-btn">Submit Feedback</button>
+            <p id="survey-success" class="success-msg" style="display:none;">Thanks! Your response was recorded. 🎉</p>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-top">
+      <div class="container footer-grid">
+        <!-- Col 1: Brand -->
+        <div class="footer-brand">
+          <div class="footer-logo">Twig</div>
+          <p class="footer-tagline">Git, finally visual.</p>
+          <p class="footer-desc">An enterprise-grade visual Git client built for professional developers.</p>
+        </div>
+
+        <!-- Col 2: Links -->
+        <div class="footer-links-col">
+          <p class="footer-col-heading">Product</p>
+          <a href="#features">Features</a>
+          <a href="#pro">Twig Pro</a>
+          <a href="#">Download</a>
+          <a href="#">Changelog</a>
+        </div>
+
+        <!-- Col 3: Support -->
+        <div class="footer-links-col">
+          <p class="footer-col-heading">Support</p>
+          <a href="#">GitHub</a>
+          <a href="#">Report a Bug</a>
+          <a href="#">Documentation</a>
+          <a href="#">Contact</a>
+        </div>
+
+        <!-- Col 4: CTA -->
+        <div class="footer-cta-col">
+          <p class="footer-col-heading">Get Twig</p>
+          <p class="footer-cta-desc">Free for personal use. Available on Windows.</p>
+          <button class="footer-download-btn">Download for Windows</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© 2026 Dvij Joshi. All rights reserved.</span>
+        <span class="footer-built">Built by Dvij Joshi</span>
+      </div>
+    </div>
+  </footer>
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <span class="lightbox-close">&times;</span>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="Feature Screenshot">
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

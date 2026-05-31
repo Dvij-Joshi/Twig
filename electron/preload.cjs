@@ -108,7 +108,25 @@ contextBridge.exposeInMainWorld("electron", {
   selectCloneTarget() {
     return ipcRenderer.invoke("repo:select-clone-target");
   },
+  selectFile(defaultPath) {
+    return ipcRenderer.invoke("file:select-single", defaultPath);
+  },
+  selectFolder(defaultPath) {
+    return ipcRenderer.invoke("folder:select-single", defaultPath);
+  },
   git: {
+    async readGitignore(repoPath) {
+      const gitignorePath = path.join(repoPath, ".gitignore");
+      try {
+        return fs.readFileSync(gitignorePath, "utf8");
+      } catch (err) {
+        return "";
+      }
+    },
+    async writeGitignore(repoPath, content) {
+      const gitignorePath = path.join(repoPath, ".gitignore");
+      fs.writeFileSync(gitignorePath, content, "utf8");
+    },
     log(repoPath) {
       return repoGit(repoPath).log();
     },

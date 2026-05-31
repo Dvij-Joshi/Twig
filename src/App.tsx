@@ -72,7 +72,7 @@ function TwigLogo({ className, style }: { className?: string, style?: React.CSSP
   );
 }
 
-type View = "history" | "staging" | "compare" | "graph" | "stash" | "settings";
+type View = "history" | "staging" | "compare" | "graph" | "stash" | "settings" | "gitignore";
 type FileStatus = "added" | "modified" | "deleted" | "renamed";
 
 type StashEntry = {
@@ -253,6 +253,8 @@ function parseDiffRows(diff: string): DiffRow[] {
   });
 }
 
+import { FileIcon, defaultStyles } from "react-file-icon";
+
 function fileIcon(status: FileStatus) {
   if (status === "added") {
     return "note_add";
@@ -263,6 +265,50 @@ function fileIcon(status: FileStatus) {
   }
 
   return "description";
+}
+
+const vsCodeStyles: Record<string, any> = {
+  ts: { color: '#3178c6', type: 'code', labelColor: '#3178c6', labelTextColor: 'white' },
+  tsx: { color: '#3178c6', type: 'code', labelColor: '#3178c6', labelTextColor: 'white' },
+  js: { color: '#f1e05a', type: 'code', labelColor: '#f1e05a', labelTextColor: '#333' },
+  jsx: { color: '#f1e05a', type: 'code', labelColor: '#f1e05a', labelTextColor: '#333' },
+  json: { color: '#000000', type: 'code', labelColor: '#000000', labelTextColor: 'white' },
+  css: { color: '#264de4', type: 'code', labelColor: '#264de4', labelTextColor: 'white' },
+  html: { color: '#e34c26', type: 'code', labelColor: '#e34c26', labelTextColor: 'white' },
+  md: { color: '#083fa1', type: 'document', labelColor: '#083fa1', labelTextColor: 'white' },
+  py: { color: '#3572A5', type: 'code', labelColor: '#3572A5', labelTextColor: 'white' },
+  png: { color: '#a03196', type: 'image', labelColor: '#a03196', labelTextColor: 'white' },
+  jpg: { color: '#a03196', type: 'image', labelColor: '#a03196', labelTextColor: 'white' },
+  jpeg: { color: '#a03196', type: 'image', labelColor: '#a03196', labelTextColor: 'white' },
+  svg: { color: '#ff9900', type: 'image', labelColor: '#ff9900', labelTextColor: 'white' },
+  gitignore: { color: '#f14e32', type: 'document', labelColor: '#f14e32', labelTextColor: 'white' },
+  env: { color: '#bbd12a', type: 'document', labelColor: '#bbd12a', labelTextColor: '#333' },
+  cjs: { color: '#f1e05a', type: 'code', labelColor: '#f1e05a', labelTextColor: '#333' },
+  mjs: { color: '#f1e05a', type: 'code', labelColor: '#f1e05a', labelTextColor: '#333' },
+  yaml: { color: '#cb171e', type: 'code', labelColor: '#cb171e', labelTextColor: 'white' },
+  yml: { color: '#cb171e', type: 'code', labelColor: '#cb171e', labelTextColor: 'white' },
+  txt: { color: '#666666', type: 'document', labelColor: '#666666', labelTextColor: 'white' }
+};
+
+function getFileExtension(filename: string) {
+  if (filename.startsWith('.') && filename.lastIndexOf('.') === 0) {
+    return filename.slice(1).toLowerCase();
+  }
+  const parts = filename.split('.');
+  if (parts.length > 1) {
+    return parts.pop()?.toLowerCase() || '';
+  }
+  return '';
+}
+
+function FileTypeIcon({ path }: { path: string }) {
+  const ext = getFileExtension(path);
+  const style = vsCodeStyles[ext] || defaultStyles[ext as keyof typeof defaultStyles] || vsCodeStyles.txt;
+  return (
+    <div style={{ width: '18px', height: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <FileIcon extension={ext} fold={false} radius={4} {...style} />
+    </div>
+  );
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -283,7 +329,7 @@ function BugReportModal({ onClose }: { onClose: () => void }) {
     setMessage("");
 
     try {
-      const res = await fetch("http://localhost:5000/api/bugs", {
+      const res = await fetch("https://twig-server.onrender.com/api/bugs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, screen, severity, steps })
@@ -374,6 +420,139 @@ function BugReportModal({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Gitignore Manager
+// ─────────────────────────────────────────────────────────────
+function GitignoreManager({ repoPath, setMessage }: { repoPath: string; setMessage: (m: string) => void }) {
+  const [content, setContent] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [manualInput, setManualInput] = useState("");
+
+  useEffect(() => {
+    window.electron.git.readGitignore(repoPath).then((c) => {
+      setContent(c);
+      setLoading(false);
+    });
+  }, [repoPath]);
+
+  const handleSave = async () => {
+    await window.electron.git.writeGitignore(repoPath, content);
+    setMessage("✅ .gitignore saved successfully!");
+  };
+
+  const appendToContent = (relPath: string) => {
+    setContent((prev) => {
+      const p = prev.trimEnd();
+      return p ? p + "\n" + relPath + "\n" : relPath + "\n";
+    });
+  };
+
+  const handleSelectFile = async () => {
+    const file = await window.electron.selectFile(repoPath);
+    if (!file) return;
+    
+    let absPath = file.replace(/\\/g, '/');
+    let normalizedRepo = repoPath.replace(/\\/g, '/');
+    
+    let relPath = absPath;
+    if (absPath.startsWith(normalizedRepo)) {
+      relPath = absPath.slice(normalizedRepo.length).replace(/^\/+/, "");
+    }
+    appendToContent(relPath);
+  };
+
+  const handleSelectFolder = async () => {
+    const dest = await window.electron.selectFolder(repoPath);
+    if (!dest) return;
+    
+    let absPath = dest.replace(/\\/g, '/');
+    let normalizedRepo = repoPath.replace(/\\/g, '/');
+    
+    let relPath = absPath;
+    if (absPath.startsWith(normalizedRepo)) {
+      relPath = absPath.slice(normalizedRepo.length).replace(/^\/+/, "");
+    }
+    if (!relPath.endsWith("/")) {
+      relPath += "/";
+    }
+    appendToContent(relPath);
+  };
+
+  const handleAddManual = () => {
+    const trimmed = manualInput.trim();
+    if (!trimmed) return;
+    appendToContent(trimmed);
+    setManualInput("");
+  };
+
+  return (
+    <div style={{ padding: 24, display: "flex", flexDirection: "column", height: "100%", width: "100%", boxSizing: "border-box" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: 20, color: "var(--text)" }}>Manage .gitignore</h2>
+          <p style={{ margin: "4px 0 0 0", color: "var(--muted)", fontSize: 14 }}>
+            Specify intentionally untracked files to ignore.
+          </p>
+        </div>
+        <button className="primary-button" onClick={handleSave} disabled={loading}>
+          Save Changes
+        </button>
+      </div>
+
+      <div style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "center" }}>
+        <input
+          type="text"
+          value={manualInput}
+          onChange={(e) => setManualInput(e.target.value)}
+          placeholder="e.g. node_modules/ or *.env"
+          style={{ flex: 1, padding: "8px 12px", borderRadius: 6, border: "1px solid var(--outline)", background: "var(--surface)", color: "var(--text)", fontFamily: "monospace", fontSize: 13 }}
+          onKeyDown={(e) => { if (e.key === 'Enter') handleAddManual(); }}
+        />
+        <button className="secondary-button" onClick={handleAddManual} disabled={!manualInput.trim()}>
+          Add
+        </button>
+        <div style={{ width: 1, height: 24, background: "var(--outline)", margin: "0 4px" }} />
+        <button className="secondary-button" onClick={handleSelectFile} title="Browse for a file">
+          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>draft</span>
+          Add File
+        </button>
+        <button className="secondary-button" onClick={handleSelectFolder} title="Browse for a folder">
+          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>folder</span>
+          Add Folder
+        </button>
+      </div>
+
+      <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
+        {loading ? (
+          <div style={{ color: "var(--muted)", padding: 24 }}>Loading...</div>
+        ) : (
+          <textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            style={{
+              flex: 1,
+              width: "100%",
+              height: "100%",
+              padding: 16,
+              fontFamily: "monospace",
+              fontSize: 14,
+              resize: "none",
+              borderRadius: 6,
+              border: "1px solid var(--outline)",
+              background: "var(--surface)",
+              color: "var(--text)",
+              lineHeight: 1.5,
+              whiteSpace: "pre",
+              boxSizing: "border-box"
+            }}
+            spellCheck={false}
+          />
+        )}
       </div>
     </div>
   );
@@ -764,6 +943,14 @@ function Sidebar({
         >
           <span className="material-symbols-outlined">inventory_2</span>
           Stash
+        </button>
+        <button
+          className={activeView === "gitignore" ? "active" : ""}
+          type="button"
+          onClick={() => onViewChange("gitignore")}
+        >
+          <span className="material-symbols-outlined">visibility_off</span>
+          .gitignore
         </button>
       </nav>
 
@@ -2074,6 +2261,7 @@ function GraphScreen({
                   onClick={() => onSelectFile(file)}
                 >
                   <span className={`status-square ${file.status}`}>{statusLetter(file.status)}</span>
+                  <FileTypeIcon path={file.path} />
                   <code>{file.path}</code>
                 </button>
               ))}
@@ -2297,6 +2485,7 @@ function HistoryScreen({
                   onClick={() => onSelectFile(file)}
                 >
                   <span className={`status-square ${file.status}`}>{statusLetter(file.status)}</span>
+                  <FileTypeIcon path={file.path} />
                   <code>{file.path}</code>
                 </button>
               ))}
@@ -2327,7 +2516,14 @@ function DiffPanel({
   return (
     <div className="diff-panel">
       <div className="diff-toolbar">
-        <code>{filePath ?? "Select a file"}</code>
+        {filePath ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <FileTypeIcon path={filePath} />
+            <code>{filePath}</code>
+          </div>
+        ) : (
+          <code>Select a file</code>
+        )}
         <span>{diffRows.find((row) => row.text.startsWith("@@"))?.text ?? ""}</span>
       </div>
       {isLoading ? (
@@ -2518,9 +2714,7 @@ function StageBox({
         {files.map((file) => (
           <li key={`${tone}-${file.path}`}>
             <button className="stage-file-main" type="button" onClick={() => onSelectFile(file)}>
-              <span className={`material-symbols-outlined file-icon ${file.status}`}>
-                {fileIcon(file.status)}
-              </span>
+              <FileTypeIcon path={file.path} />
               <span>
                 <code>{file.path}</code>
                 <small>{statusLabel(file.status)}</small>
@@ -2757,12 +2951,41 @@ function App() {
   const [graphLoadingDiff, setGraphLoadingDiff] = useState(false);
   const [graphFileError, setGraphFileError] = useState<string | null>(null);
 
+  // Policy modal state
+  type PolicyData = { version: string; url: string; message: string };
+  const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
+  const [policyData, setPolicyData] = useState<PolicyData | null>(null);
+
   // Stash view state
   const [stashes, setStashes] = useState<StashEntry[]>([]);
   const [stashLoading, setStashLoading] = useState(false);
   const [stashError, setStashError] = useState<string | null>(null);
 
   const git = window.electron.git;
+
+  // Keep Render backend alive
+  useEffect(() => {
+    const keepalive = setInterval(() => {
+      fetch("https://twig-server.onrender.com/api/downloads")
+        .catch(err => console.error("Keepalive failed:", err));
+    }, 10 * 60 * 1000); // 10 minutes
+
+    return () => clearInterval(keepalive);
+  }, []);
+
+  // Check policy version on startup
+  useEffect(() => {
+    fetch("http://localhost:5000/api/policy") // local testing, or the render url
+      .then((res) => res.json())
+      .then((data: PolicyData) => {
+        const storedVersion = localStorage.getItem("twig_policy_version");
+        if (!storedVersion || parseFloat(data.version) > parseFloat(storedVersion)) {
+          setPolicyData(data);
+          setIsPolicyModalOpen(true);
+        }
+      })
+      .catch((err) => console.error("Failed to fetch policy version:", err));
+  }, []);
 
   function rememberRepo(path: string) {
     setRepoPath(path);
@@ -3159,7 +3382,7 @@ function App() {
 
   const checkForUpdates = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/version");
+      const res = await fetch("https://twig-server.onrender.com/api/version");
       if (!res.ok) throw new Error("Failed to check version");
       const data = await res.json();
       if (data.version !== pkg.version) {
@@ -3306,6 +3529,8 @@ function App() {
           />
         ) : activeView === "settings" ? (
           <SettingsScreen repoPath={repoPath} />
+        ) : activeView === "gitignore" ? (
+          <GitignoreManager repoPath={repoPath} setMessage={setMessage} />
         ) : (
           <CompareScreen
             baseBranch={baseBranch}
@@ -3346,6 +3571,31 @@ function App() {
           currentVersion={pkg.version}
           onClose={() => setUpdateInfo(null)}
         />
+      )}
+      {isPolicyModalOpen && policyData && (
+        <div className="policy-modal-overlay">
+          <div className="policy-modal">
+            <h2>Policy Update</h2>
+            <p>{policyData.message}</p>
+            <div className="policy-modal-actions">
+              <button
+                className="secondary-btn"
+                onClick={() => window.electron.openExternal(policyData.url)}
+              >
+                View Changes
+              </button>
+              <button
+                className="primary-btn"
+                onClick={() => {
+                  localStorage.setItem("twig_policy_version", policyData.version);
+                  setIsPolicyModalOpen(false);
+                }}
+              >
+                Accept & Continue
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

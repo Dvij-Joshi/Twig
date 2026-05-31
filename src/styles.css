@@ -4180,3 +4180,74 @@ code {
   background: color-mix(in srgb, var(--primary) 8%, transparent);
   border-radius: 8px;
 }
+
+/* Policy Modal */
+.policy-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+}
+
+.policy-modal {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  padding: 32px;
+  width: 400px;
+  max-width: 90vw;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+.policy-modal h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.policy-modal p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.policy-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.policy-modal-actions button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.policy-modal-actions .primary-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+}
+
+.policy-modal-actions .primary-btn:hover {
+  opacity: 0.9;
+}
+
+.policy-modal-actions .secondary-btn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--outline);
+}
+
+.policy-modal-actions .secondary-btn:hover {
+  background: var(--surface-high);
+}

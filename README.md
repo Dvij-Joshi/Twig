@@ -2,7 +2,7 @@
 
 Twig is a comprehensive, visually-driven desktop Git client engineered for professional developers and teams. By abstracting command-line operations into an intuitive, high-performance interface, Twig accelerates daily version control workflows without compromising on advanced capabilities or granular control.
 
-Built on modern web technologies and encapsulated within a secure Electron environment, Twig offers unparalleled responsiveness and reliability.
+Built on modern web technologies and encapsulated within a secure Electron environment, Twig offers unparalleled responsiveness, a stunning dark-mode aesthetic, and rock-solid reliability.
 
 ---
 
@@ -49,8 +49,25 @@ Execute complex Git operations without leaving the visual interface.
 * **Lifecycle Management:** Create, checkout, and delete branches seamlessly.
 * **Stash Management:** Temporarily save work-in-progress via stashes, with intuitive controls to apply, pop, or drop them as needed.
 
-### Configuration & Git Identity
+### Advanced `.gitignore` Manager
+Maintain a pristine repository using a dedicated interface for intentionally untracked files.
+* **Native File & Folder Pickers:** Utilize native operating system dialogs to visually select files and folders. Twig automatically computes the exact relative path and safely appends it to your `.gitignore`.
+* **Quick-Add Inputs:** Instantly type and add common wildcard patterns (e.g., `*.env`, `node_modules/`) directly from a toolbar.
+* **Raw Code Editor:** Retains full support for standard text-based `.gitignore` editing, allowing power users to format rules and leave comments as needed.
+
+### Integrated Bug Reporting & Support
+Submit feedback effortlessly without ever leaving your workflow.
+* **In-App Modal:** A beautifully styled Bug Report modal allows users to specify issues, severity, and context messages directly from the sidebar.
+* **Live Database Integration:** Submissions are securely routed through a live Node.js Express backend (`twig-server`) and instantly persisted to a remote MongoDB Atlas cluster for administrative review.
+
+### Over-The-Air (OTA) Updates
+Ensure you are always running the latest version of Twig.
+* **Live Version Checking:** The application securely pings the production Render backend to compare your local software version with the latest release.
+* **Smart Prompts:** If an update is detected, an Update Modal alerts you and provides a direct, secure external link to download the newest patch.
+
+### Configuration, Identity & Lifecycle
 * **Identity Management:** Configure your Git author identity (name and email) on a global level or override it on a per-repository basis directly within the settings dashboard.
+* **Backend Keepalive Architecture:** A silent background polling system runs persistently in the React frontend, ensuring that the cloud-hosted backend server (Render free-tier) never spins down during active development sessions.
 
 ---
 
@@ -62,10 +79,11 @@ Twig leverages an embedded modern web stack within a desktop shell to deliver na
 * **User Interface:** React 18, TypeScript
 * **Build System:** Vite
 * **Git Integration:** Node.js `simple-git`
-* **Styling & Layout:** Custom Design System (Vanilla CSS)
+* **Styling & Layout:** Custom Design System (Vanilla CSS, CSS Variables)
+* **Backend API:** Node.js, Express, MongoDB Atlas, Mongoose (Hosted on Render)
 
 ### Secure IPC Bridge
-To maintain strict security boundaries, the React frontend operates in isolation and never interacts directly with the Node.js environment or the host file system. All Git operations are securely executed in the Electron main process and exposed to the renderer exclusively via a highly restrictive `contextBridge` API.
+To maintain strict security boundaries, the React frontend operates in isolation and never interacts directly with the Node.js environment or the host file system. All Git operations and native file dialogs are securely executed in the Electron main process and exposed to the renderer exclusively via a highly restrictive `contextBridge` API.
 
 ### Custom Graph Engine
 The interactive commit graph is powered by a proprietary, pure JavaScript layout algorithm. This engine handles lane assignment, node positioning, and SVG path generation natively, eliminating reliance on external graphing libraries to guarantee maximum rendering performance.
@@ -75,4 +93,3 @@ The interactive commit graph is powered by a proprietary, pure JavaScript layout
 ## License
 
 This software is proprietary. Refer to the [LICENSE](file:///e:/portfolio-projects/Twig/LICENSE) file for details.
-
