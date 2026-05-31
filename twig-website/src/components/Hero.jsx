@@ -4,8 +4,15 @@ import { useNavigate } from 'react-router-dom';
 const Hero = () => {
   const screenshotRef = React.useRef(null);
   const navigate = useNavigate();
+  const [downloadCount, setDownloadCount] = React.useState(null);
 
   useEffect(() => {
+    // Fetch download count
+    fetch('https://twig-server.onrender.com/api/downloads')
+      .then(res => res.json())
+      .then(data => setDownloadCount(data.count))
+      .catch(err => console.error("Failed to fetch download count", err));
+
     // 1. Typewriter effect
     const words = ["visual.", "intuitive.", "powerful.", "yours."];
     let i = 0;
@@ -141,7 +148,7 @@ const Hero = () => {
             <button className="secondary-btn">View on GitHub</button>
             <span className="hero-stat-inline">
               <span className="waitlist-dot"></span>
-              50,000+ downloads
+              {downloadCount !== null ? downloadCount.toLocaleString() : "..."}+ downloads
             </span>
           </div>
         </div>

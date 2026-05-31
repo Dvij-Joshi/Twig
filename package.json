@@ -1,6 +1,8 @@
 {
   "name": "twig",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "A visual Git client",
+  "author": "Dvij Joshi",
   "private": true,
   "type": "module",
   "main": "dist-electron/main.js",
@@ -10,12 +12,40 @@
     "build:renderer": "vite build",
     "build:electron": "tsc -p tsconfig.electron.json && node scripts/copy-electron-assets.cjs",
     "preview": "vite preview",
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "npm run build && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.dvij.twig",
+    "productName": "Twig",
+    "copyright": "Copyright © 2026 Dvij Joshi",
+    "directories": {
+      "output": "dist-build"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "dist/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assests/logo.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assests/logo.ico",
+      "uninstallerIcon": "assests/logo.ico",
+      "installerHeaderIcon": "assests/logo.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Twig"
+    }
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.0.4",
     "concurrently": "^9.2.1",
-    "electron": "^42.3.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-file-icon": "^1.6.0",
@@ -27,6 +57,9 @@
   "devDependencies": {
     "@types/node": "^24.5.2",
     "@types/react": "^19.1.13",
-    "@types/react-dom": "^19.1.9"
+    "@types/react-dom": "^19.1.9",
+    "electron": "^42.3.0",
+    "electron-builder": "^26.8.1",
+    "png-to-ico": "^3.0.1"
   }
 }

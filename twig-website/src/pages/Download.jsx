@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const Download = () => {
   const [agreedToPolicies, setAgreedToPolicies] = useState(false);
+  const [downloadCount, setDownloadCount] = useState(null);
+
+  useEffect(() => {
+    fetch('https://twig-server.onrender.com/api/downloads')
+      .then(res => res.json())
+      .then(data => setDownloadCount(data.count))
+      .catch(err => console.error("Failed to fetch download count", err));
+  }, []);
 
   const handleDownloadClick = async () => {
     if (!agreedToPolicies) return;
@@ -10,11 +18,12 @@ const Download = () => {
       await fetch('https://twig-server.onrender.com/api/downloads/increment', {
         method: 'POST'
       });
+      setDownloadCount(prev => prev !== null ? prev + 1 : null);
     } catch (e) {
       console.error("Failed to increment download count", e);
     }
     // Redirect to GitHub releases
-    window.location.href = "https://github.com/Dvij-Joshi/Twig/releases/latest";
+    window.location.href = "https://github.com/Dvij-Joshi/Twig/releases/latest/download/Twig.Setup.1.0.0.exe";
   };
 
   return (
@@ -85,7 +94,7 @@ const Download = () => {
             
             <div className="download-counter">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              50,000+ developers downloaded
+              {downloadCount !== null ? downloadCount.toLocaleString() : "..."} developers downloaded
             </div>
 
             <div className="download-checkbox">

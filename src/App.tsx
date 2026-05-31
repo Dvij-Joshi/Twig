@@ -331,8 +331,11 @@ function BugReportModal({ onClose }: { onClose: () => void }) {
     try {
       const res = await fetch("https://twig-server.onrender.com/api/bugs", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, screen, severity, steps })
+        headers: {
+          "x-twig-client": "twig-desktop-v1",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ title, steps, severity, screen }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -733,13 +736,15 @@ function WelcomeScreen({
   onOpen,
   onClone,
   onSelectRecent,
-  onClearRecent
+  onClearRecent,
+  onOpenSupport
 }: {
   recentRepos: string[];
   onOpen: () => void;
   onClone: () => void;
   onSelectRecent: (path: string) => void;
   onClearRecent: () => void;
+  onOpenSupport: () => void;
 }) {
   return (
     <main className="welcome-screen-new">
@@ -856,9 +861,9 @@ function WelcomeScreen({
         )}
 
         <div className="welcome-footer">
-          <button type="button">
-            <span className="material-symbols-outlined">help</span>
-            Help & Support
+          <button type="button" onClick={onOpenSupport}>
+            <span className="material-symbols-outlined">bug_report</span>
+            Help & Report Bug
           </button>
         </div>
       </section>
@@ -985,8 +990,8 @@ function Sidebar({
           Settings
         </button>
         <button type="button" onClick={onOpenSupport}>
-          <span className="material-symbols-outlined">help</span>
-          Support
+          <span className="material-symbols-outlined">bug_report</span>
+          Report Bug
         </button>
         <button type="button" onClick={onCheckForUpdates}>
           <span className="material-symbols-outlined">update</span>
@@ -2966,7 +2971,12 @@ function App() {
   // Keep Render backend alive
   useEffect(() => {
     const keepalive = setInterval(() => {
-      fetch("https://twig-server.onrender.com/api/downloads")
+      fetch("https://twig-server.onrender.com/api/downloads", {
+        headers: {
+          "x-twig-client": "twig-desktop-v1",
+          "Content-Type": "application/json"
+        }
+      })
         .catch(err => console.error("Keepalive failed:", err));
     }, 10 * 60 * 1000); // 10 minutes
 
@@ -2975,7 +2985,12 @@ function App() {
 
   // Check policy version on startup
   useEffect(() => {
-    fetch("https://twig-server.onrender.com/api/policy")
+    fetch("https://twig-server.onrender.com/api/policy", {
+      headers: {
+        "x-twig-client": "twig-desktop-v1",
+        "Content-Type": "application/json"
+      }
+    })
       .then((res) => res.json())
       .then((data: PolicyData) => {
         const storedVersion = localStorage.getItem("twig_policy_version");
@@ -3380,20 +3395,70 @@ function App() {
   const [showBugReportModal, setShowBugReportModal] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<{ version: string; downloadUrl: string } | null>(null);
 
-  const checkForUpdates = async () => {
+  const checkForUpdates = async (silent = false) => {
+    const isSilent = typeof silent === "boolean" ? silent : false;
     try {
-      const res = await fetch("https://twig-server.onrender.com/api/version");
+      const res = await fetch("https://twig-server.onrender.com/api/version", {
+        headers: {
+          "x-twig-client": "twig-desktop-v1",
+          "Content-Type": "application/json"
+        }
+      });
       if (!res.ok) throw new Error("Failed to check version");
       const data = await res.json();
       if (data.version !== pkg.version) {
         setUpdateInfo(data);
       } else {
-        setMessage("You are on the latest version");
+        if (!isSilent) setMessage("You are on the latest version");
       }
     } catch (err) {
-      setMessage("Failed to check for updates");
+      if (!isSilent) setMessage("Failed to check for updates");
     }
   };
+
+  useEffect(() => {
+    checkForUpdates(true);
+  }, []);
+
+  const globalModals = (
+    <>
+      {showBugReportModal && (
+        <BugReportModal onClose={() => setShowBugReportModal(false)} />
+      )}
+      {updateInfo && (
+        <UpdateModal
+          info={updateInfo}
+          currentVersion={pkg.version}
+          onClose={() => setUpdateInfo(null)}
+        />
+      )}
+      {isPolicyModalOpen && policyData && (
+        <div className="policy-modal-overlay">
+          <div className="policy-modal">
+            <h2>Policy Update</h2>
+            <p>{policyData.message}</p>
+            <div className="policy-modal-actions">
+              <button
+                className="secondary-btn"
+                onClick={() => window.electron.openExternal(policyData.url)}
+              >
+                View Changes
+              </button>
+              <button
+                className="primary-btn"
+                onClick={() => {
+                  localStorage.setItem("twig_policy_version", policyData.version);
+                  setIsPolicyModalOpen(false);
+                }}
+              >
+                Accept & Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 
   if (!repoPath) {
     return (
@@ -3407,6 +3472,7 @@ function App() {
           onOpen={openRepository}
           onClone={() => setShowCloneModal(true)}
           onSelectRecent={rememberRepo}
+          onOpenSupport={() => setShowBugReportModal(true)}
         />
         {showCloneModal && (
           <CloneModal
@@ -3417,6 +3483,7 @@ function App() {
             }}
           />
         )}
+        {globalModals}
       </>
     );
   }
@@ -3562,41 +3629,7 @@ function App() {
           onExecute={executeGitAction}
         />
       )}
-      {showBugReportModal && (
-        <BugReportModal onClose={() => setShowBugReportModal(false)} />
-      )}
-      {updateInfo && (
-        <UpdateModal
-          info={updateInfo}
-          currentVersion={pkg.version}
-          onClose={() => setUpdateInfo(null)}
-        />
-      )}
-      {isPolicyModalOpen && policyData && (
-        <div className="policy-modal-overlay">
-          <div className="policy-modal">
-            <h2>Policy Update</h2>
-            <p>{policyData.message}</p>
-            <div className="policy-modal-actions">
-              <button
-                className="secondary-btn"
-                onClick={() => window.electron.openExternal(policyData.url)}
-              >
-                View Changes
-              </button>
-              <button
-                className="primary-btn"
-                onClick={() => {
-                  localStorage.setItem("twig_policy_version", policyData.version);
-                  setIsPolicyModalOpen(false);
-                }}
-              >
-                Accept & Continue
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {globalModals}
     </div>
   );
 }
