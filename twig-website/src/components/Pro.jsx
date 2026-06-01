@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 const Pro = () => {
-  const [waitlistCount, setWaitlistCount] = useState(450);
+  const [waitlistCount, setWaitlistCount] = useState(null);
   const [email, setEmail] = useState('');
   const [isWaitlistLoading, setIsWaitlistLoading] = useState(false);
   const [waitlistStatus, setWaitlistStatus] = useState('');
@@ -168,7 +168,7 @@ const Pro = () => {
               </form>
               <p className="waitlist-count">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginRight: '4px'}}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                {waitlistCount}+ developers waiting
+                {waitlistCount !== null ? waitlistCount.toLocaleString() : "..."} developers waiting
               </p>
             </div>
           </div>
