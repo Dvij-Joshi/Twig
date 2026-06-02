@@ -45,33 +45,37 @@ const AdminDashboard = ({ token, onLogout }) => {
   }, [token, onLogout]);
 
   const StatCard = ({ title, value, icon }) => (
-    <div style={{ background: 'rgba(20, 20, 20, 0.6)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', backdropFilter: 'blur(10px)' }}>
+    <div style={{ background: '#FFFFFF', border: '1px solid var(--outline)', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', boxShadow: '0 8px 30px rgba(0,0,0,0.04)', transition: 'transform 0.2s', cursor: 'default' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)' }}>
         {icon}
-        <h3 style={{ fontSize: '15px', fontWeight: '500', margin: 0 }}>{title}</h3>
+        <h3 style={{ fontSize: '15px', fontWeight: '600', margin: 0, fontFamily: "'Inter', sans-serif" }}>{title}</h3>
       </div>
-      <p style={{ fontSize: '32px', fontWeight: '700', color: '#fff', margin: 0 }}>{value.toLocaleString()}</p>
+      <p style={{ fontSize: '36px', fontWeight: '700', color: 'var(--text-main)', margin: 0, fontFamily: "'Inter', sans-serif" }}>{value.toLocaleString()}</p>
     </div>
   );
 
   return (
-    <>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Navbar />
-      <div className="hero-bg" style={{ minHeight: '100vh', padding: '120px 0 60px' }}>
-        <div className="orb orb-1"></div>
-        <div className="orb orb-2"></div>
-        <div className="orb orb-3"></div>
+      <div id="hero" style={{ flex: 1, padding: '80px 0', display: 'flex', flexDirection: 'column' }}>
+        <div className="hero-bg">
+          <div className="orb orb-1"></div>
+          <div className="orb orb-2"></div>
+          <div className="orb orb-3"></div>
+        </div>
         
-        <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+        <div className="container" style={{ position: 'relative', zIndex: 2, flex: 1 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }}>
-            <h1 style={{ fontSize: '36px', fontWeight: '700' }}>Admin Dashboard</h1>
-            <button onClick={onLogout} className="secondary-btn">Logout</button>
+            <h1 style={{ fontSize: '42px', fontWeight: '400', fontFamily: "'Playfair Display', serif", color: 'var(--text-main)', margin: 0 }}>Admin Dashboard</h1>
+            <button onClick={onLogout} className="secondary-btn" style={{ padding: '8px 20px' }}>Logout</button>
           </div>
 
-          {error && <div style={{ background: 'rgba(255, 77, 77, 0.1)', border: '1px solid rgba(255, 77, 77, 0.2)', padding: '16px', borderRadius: '8px', color: '#ff4d4d', marginBottom: '24px' }}>{error}</div>}
+          {error && <div style={{ background: 'rgba(204, 120, 92, 0.1)', border: '1px solid rgba(204, 120, 92, 0.2)', padding: '16px', borderRadius: '8px', color: '#CC785C', marginBottom: '24px', fontWeight: '500' }}>{error}</div>}
 
           {loading ? (
-            <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '18px' }}>Loading statistics...</p>
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: '16px', fontWeight: '500' }}>Loading statistics...</p>
+            </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '24px' }}>
               <StatCard 
@@ -104,7 +108,7 @@ const AdminDashboard = ({ token, onLogout }) => {
         </div>
       </div>
       <Footer />
-    </>
+    </div>
   );
 };
 

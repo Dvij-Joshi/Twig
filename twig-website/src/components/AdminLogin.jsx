@@ -36,42 +36,44 @@ const AdminLogin = ({ onLoginSuccess }) => {
   };
 
   return (
-    <>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Navbar />
-      <div className="hero-bg" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div className="orb orb-1"></div>
-        <div className="orb orb-2"></div>
-        <div className="orb orb-3"></div>
+      <div id="hero" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 0' }}>
+        <div className="hero-bg">
+          <div className="orb orb-1"></div>
+          <div className="orb orb-2"></div>
+          <div className="orb orb-3"></div>
+        </div>
         
-        <div className="container" style={{ position: 'relative', zIndex: 2, maxWidth: '400px', width: '100%', padding: '0 20px' }}>
-          <div style={{ background: 'rgba(20, 20, 20, 0.6)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '16px', padding: '40px', backdropFilter: 'blur(10px)' }}>
-            <h2 style={{ textAlign: 'center', marginBottom: '24px', fontSize: '24px', fontWeight: '600' }}>Admin Login</h2>
+        <div className="container" style={{ position: 'relative', zIndex: 2, maxWidth: '400px', width: '100%' }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid var(--outline)', borderRadius: '16px', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.08)' }}>
+            <h2 style={{ textAlign: 'center', marginBottom: '24px', fontSize: '24px', fontWeight: '600', color: 'var(--text-main)', fontFamily: "'Playfair Display', serif" }}>Admin Login</h2>
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: 'var(--text-muted)' }}>Email</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>Email</label>
                 <input 
                   type="email" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.2)', background: 'rgba(0, 0, 0, 0.5)', color: '#fff', fontSize: '15px' }}
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--outline)', background: 'var(--secondary)', color: 'var(--text-main)', fontSize: '15px', fontFamily: "'Inter', sans-serif" }}
                   required
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: 'var(--text-muted)' }}>Password</label>
+                <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', color: 'var(--text-main)', fontWeight: '500' }}>Password</label>
                 <input 
                   type="password" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.2)', background: 'rgba(0, 0, 0, 0.5)', color: '#fff', fontSize: '15px' }}
+                  style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid var(--outline)', background: 'var(--secondary)', color: 'var(--text-main)', fontSize: '15px', fontFamily: "'Inter', sans-serif" }}
                   required
                 />
               </div>
-              {error && <p style={{ color: '#ff4d4d', fontSize: '14px', margin: 0 }}>{error}</p>}
+              {error && <p style={{ color: '#CC785C', fontSize: '14px', margin: 0, fontWeight: '500' }}>{error}</p>}
               <button 
                 type="submit" 
                 className="primary-btn" 
-                style={{ width: '100%', marginTop: '8px', justifyContent: 'center' }}
+                style={{ width: '100%', marginTop: '8px', display: 'flex', justifyContent: 'center' }}
                 disabled={loading}
               >
                 {loading ? 'Authenticating...' : 'Login'}
@@ -81,7 +83,7 @@ const AdminLogin = ({ onLoginSuccess }) => {
         </div>
       </div>
       <Footer />
-    </>
+    </div>
   );
 };
 
