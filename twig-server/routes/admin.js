@@ -47,8 +47,8 @@ const verifyAdmin = (req, res, next) => {
 router.get("/stats", verifyAdmin, async (req, res) => {
   try {
     const Waitlist = mongoose.model("Waitlist");
-    const Survey = mongoose.model("Survey");
-    const Bugs = mongoose.model("Bugs");
+    const Survey = mongoose.model("SurveyResponse");
+    const Bugs = mongoose.model("BugReport");
     const Downloads = mongoose.model("Downloads");
     const Analytics = mongoose.model("Analytics");
 
