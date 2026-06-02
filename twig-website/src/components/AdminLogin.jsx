@@ -36,17 +36,16 @@ const AdminLogin = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>
       <Navbar />
-      <div id="hero" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 0' }}>
+      <div id="hero" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: '160px', paddingBottom: '80px', width: '100%' }}>
         <div className="hero-bg">
           <div className="orb orb-1"></div>
           <div className="orb orb-2"></div>
           <div className="orb orb-3"></div>
         </div>
         
-        <div className="container" style={{ position: 'relative', zIndex: 2, maxWidth: '400px', width: '100%' }}>
-          <div style={{ background: '#FFFFFF', border: '1px solid var(--outline)', borderRadius: '16px', padding: '40px', boxShadow: '0 10px 40px rgba(0,0,0,0.08)' }}>
+        <div style={{ position: 'relative', zIndex: 2, background: '#FFFFFF', padding: '48px', borderRadius: '24px', width: '100%', maxWidth: '440px', boxShadow: '0 20px 40px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05)', border: '1px solid var(--outline)' }}>
             <h2 style={{ textAlign: 'center', marginBottom: '24px', fontSize: '24px', fontWeight: '600', color: 'var(--text-main)', fontFamily: "'Playfair Display', serif" }}>Admin Login</h2>
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>

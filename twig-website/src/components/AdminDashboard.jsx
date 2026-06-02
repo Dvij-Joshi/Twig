@@ -70,17 +70,17 @@ const AdminDashboard = ({ token, onLogout }) => {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>
       <Navbar />
-      <div id="hero" style={{ flex: 1, padding: '80px 0', display: 'flex', flexDirection: 'column' }}>
+      <div id="hero" style={{ flex: 1, paddingTop: '160px', paddingBottom: '80px', display: 'flex', flexDirection: 'column', width: '100%' }}>
         <div className="hero-bg">
           <div className="orb orb-1"></div>
           <div className="orb orb-2"></div>
           <div className="orb orb-3"></div>
         </div>
         
-        <div className="container" style={{ position: 'relative', zIndex: 2, flex: 1, maxWidth: '1200px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px' }}>
+        <div className="container" style={{ position: 'relative', zIndex: 2, flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px', flexWrap: 'wrap', gap: '20px' }}>
             <div>
               <h1 style={{ fontSize: '42px', fontWeight: '400', fontFamily: "'Playfair Display', serif", color: 'var(--text-main)', margin: '0 0 8px 0' }}>Dashboard Overview</h1>
               <p style={{ color: 'var(--text-muted)', fontSize: '16px', margin: 0 }}>Real-time statistics for the Twig ecosystem.</p>
