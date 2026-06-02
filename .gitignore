@@ -4,3 +4,5 @@ dist-electron
 .vite
 *.log
 fix-authors.py
+
+dist-build/
