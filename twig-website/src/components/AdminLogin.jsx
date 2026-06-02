@@ -80,7 +80,6 @@ const AdminLogin = ({ onLoginSuccess }) => {
             </form>
           </div>
         </div>
-      </div>
       <Footer />
     </div>
   );
