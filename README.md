@@ -56,10 +56,11 @@ Twig leverages an embedded modern web stack within a desktop shell to deliver na
 
 ## 📥 Installation
 
-Twig is currently in private beta. Join the waitlist on our [website](https://twig-website.vercel.app/) to get early access!
+Twig is currently in private beta. Join the waitlist on our [website](https://twig-tau.vercel.app/) to get early access!
 
 ---
 
 <div align="center">
   <p>Built with ❤️ by <a href="https://github.com/Dvij-Joshi">Dvij Joshi</a></p>
 </div>
+
