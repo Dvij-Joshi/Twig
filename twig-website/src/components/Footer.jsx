@@ -20,6 +20,7 @@ const Footer = () => {
             <p className="footer-col-heading">Product</p>
             <a href="/#features">Features</a>
             <a href="/#pro">Twig Pro</a>
+            <Link to="/about">About Us</Link>
             <Link to="/terms">Terms of Service</Link>
             <Link to="/privacy">Privacy Policy</Link>
           </div>

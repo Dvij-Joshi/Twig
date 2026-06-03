@@ -14,6 +14,7 @@ const Navbar = () => {
         <nav className="nav-links">
           <a href="/#features">Features</a>
           <a href="/#pro">Pro</a>
+          <Link to="/about">About Us</Link>
           <Link to="/contact">Contact</Link>
         </nav>
         <button className="primary-btn header-btn" onClick={() => navigate('/download')}>Download</button>
